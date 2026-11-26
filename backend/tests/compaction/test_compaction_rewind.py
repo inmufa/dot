@@ -1,11 +1,22 @@
 from pathlib import Path
 
+import pytest
 from backend.governance.models import Checkpoint
 from backend.routing.clients.scripted import ScriptedLLM, reply
+from backend.settings import Settings
 from compaction_helpers import chat, check_pairing, make_files, session
 from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy import select
+
+
+@pytest.fixture
+def settings(settings: Settings) -> Settings:
+    # these two turns read 6 files + edit one on top of the prefix; needs more
+    # headroom than the shared compaction fixture (test_compaction_api.py pins
+    # that one to exactly 7200/5400) so compaction still fires once per
+    # two_turns_with_compaction, not again on the small "turn three" that follows.
+    return settings.model_copy(update={"llm_context_limit": 7400})
 
 
 async def two_turns_with_compaction(
