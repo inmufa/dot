@@ -121,6 +121,7 @@ services:
       DOT_WORKSPACE: /workspace
       DOT_DB_PATH: /data/dot.db
       DOT_MEMORY_DIR: /memory
+      DOT_PREFERENCES_PATH: /data/preferences.json  # home is read-only in the container
       # Seeds only: the backend reads n_ctx per slot and slot count from llama /props.
       DOT_LLM_CONTEXT_LIMIT: ${DOT_LLM_CONTEXT_LIMIT:-32768}
       DOT_LLM_PARALLEL_SLOTS: ${DOT_LLM_PARALLEL:-2}
