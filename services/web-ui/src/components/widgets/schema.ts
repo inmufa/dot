@@ -38,12 +38,12 @@ function keyed(p: Record<string, unknown>): Record<string, unknown> {
   const cols = p.columns, rows = p.rows;
   if (!Array.isArray(cols) || !cols.every((c) => typeof c === "string")) return p;
   const columns = cols.map((label, i) => {
-    const vals = Array.isArray(rows) ? rows.map((r) => (Array.isArray(r) ? r[i] : undefined)) : [];
+    const vals: unknown[] = Array.isArray(rows) ? rows.map((r: unknown): unknown => (Array.isArray(r) ? (r as unknown[])[i] : undefined)) : [];
     const num = vals.length > 0 && vals.every((v) => v === null || v === undefined || typeof v === "number");
     return { key: `c${i}`, label, ...(num ? { type: "number" } : {}) };
   });
   const asObj = Array.isArray(rows)
-    ? rows.map((r) => (Array.isArray(r) ? Object.fromEntries(r.map((v, i) => [`c${i}`, v as unknown])) : r))
+    ? rows.map((r: unknown): unknown => (Array.isArray(r) ? Object.fromEntries((r as unknown[]).map((v, i) => [`c${i}`, v])) : r))
     : rows;
   return { ...p, columns, rows: asObj };
 }
