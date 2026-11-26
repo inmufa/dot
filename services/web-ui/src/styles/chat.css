@@ -90,3 +90,4 @@
 @media (hover: hover) and (pointer: fine) { .live-hit:not([aria-disabled="true"]):hover { background: var(--fill-hover); } }
 @keyframes live-swap { from { opacity: 0; transform: translateY(0.3rem); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .live-text { animation: none; } }
+.live-steps { margin-top: var(--s-3); }

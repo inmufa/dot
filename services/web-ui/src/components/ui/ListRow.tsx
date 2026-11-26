@@ -30,7 +30,17 @@ export function ListRow({ title, meta, lead, actions, time, leader, selected, on
   );
   return (
     <div className={`lr${className ? ` ${className}` : ""}`} data-selected={selected ? "true" : undefined}>
-      {href ? <a className="lr-hit" href={href} aria-current={selected ? "true" : undefined}>{inner}</a>
+      {href ? (
+        <a
+          className="lr-hit"
+          href={href}
+          aria-current={selected ? "true" : undefined}
+          // plain click stays in the app; Ctrl/Cmd/Shift/middle click opens a tab as usual
+          onClick={onSelect && ((e) => { if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); onSelect(); } })}
+        >
+          {inner}
+        </a>
+      )
         : <button type="button" className="lr-hit" aria-current={selected ? "true" : undefined} onClick={onSelect}>{inner}</button>}
       {actions && <span className="lr-actions">{actions}</span>}
     </div>

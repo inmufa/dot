@@ -71,6 +71,7 @@ export function SessionRow({ s, phase, current, actions, onSelect, onPatch, onDe
             time={<>{phase === "waiting" ? <span className="sb-wait">needs you</span> : indexTime(lastActive(s))}{selecting && <span className="sr-only">{checked ? ", selected" : ", not selected"}</span>}{phase !== "idle" && <span className="sr-only">{phase === "waiting" ? ", needs approval" : ", working"}</span>}</>}
             selected={selecting ? checked : current}
             onSelect={selecting ? () => onToggle?.() : onSelect}
+            href={selecting ? undefined : `/?s=${encodeURIComponent(s.id)}`}
             actions={actions && !selecting && (
               <DropdownMenu
                 align="end"
