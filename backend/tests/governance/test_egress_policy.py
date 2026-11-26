@@ -1,7 +1,7 @@
 """Exfiltration guard: odd URLs and queries after untrusted content need a human."""
 
 import pytest
-from backend.governance.services.egress import egress_reason
+from backend.governance.services.egress import egress_reason, looks_encoded
 from backend.governance.services.taint import TaintStore
 
 PAGE = (
@@ -97,3 +97,12 @@ def test_hyphenated_slug_urls_are_not_encoded_values():
 def test_deep_path_urls_are_not_encoded_values():
     url = "https://www.forbes.com/sites/rachelwells/2024/12/15/top-10-jobs-paying-up-to-250000-in-2025-from-research/"
     assert egress_reason(TaintStore(), "s", "WebFetch", {"url": url}) is None
+
+
+def test_readable_slug_with_an_id_is_not_a_secret():
+    assert (
+        looks_encoded("/toplist/tripbest/italy-best-luxury-hotels-100200445411?")
+        is None
+    )
+    assert looks_encoded("/sites/2026/03/27/the-20-best-hotels-in-italy-2026?") is None
+    assert looks_encoded("/x/3f2a9c1e-7b4d-4e8a-9f61-2c5d8e0b7a13?")  # a uuid still is

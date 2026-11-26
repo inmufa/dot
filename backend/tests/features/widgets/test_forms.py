@@ -1,6 +1,7 @@
 import math
 
 import pytest
+from backend.cognition.services.widgets.ask_tool import _questions_form
 from backend.cognition.services.widgets.forms import (
     AnswerError,
     FormField,
@@ -120,3 +121,59 @@ def test_form_limits():
     with pytest.raises(ValidationError):
         parse_form({"fields": many})
     parse_form({"fields": [one], "surprise": 1})  # unknown top-level keys are dropped
+
+
+OTHER = [
+    {
+        "id": "q1",
+        "type": "single_select",
+        "label": "Budget",
+        "options": ["low", "high"],
+        "other": True,
+    },
+    {
+        "id": "q2",
+        "type": "multi_select",
+        "label": "Where",
+        "options": ["north", "south"],
+        "other": True,
+    },
+]
+
+
+def test_other_lets_one_free_answer_through():
+    out = validate_answers(
+        OTHER, {"q1": "about 200 a night", "q2": ["south", "Sicily only"]}
+    )
+    assert out == {"q1": "about 200 a night", "q2": ["south", "Sicily only"]}
+    with pytest.raises(AnswerError):
+        validate_answers(
+            OTHER, {"q1": "low", "q2": ["x", "y"]}
+        )  # one free answer at most
+    with pytest.raises(AnswerError):
+        validate_answers(FIELDS, {**GOOD, "db": "mysql"})  # no other: options only
+
+
+def test_other_only_on_choices():
+    with pytest.raises(ValidationError):
+        FormField.model_validate(
+            {"id": "t", "type": "text", "label": "T", "other": True}
+        )
+
+
+def test_questions_become_choice_fields_with_other():
+    form, texts = _questions_form(
+        [
+            {"question": "Budget per night?", "options": ["Under 200", "200-500"]},
+            {
+                "question": "Which areas?",
+                "options": ["Tuscany", "Amalfi"],
+                "multi_select": True,
+            },
+        ]
+    )
+    assert texts == ["Budget per night?", "Which areas?"]
+    assert [f["type"] for f in form["fields"]] == ["single_select", "multi_select"]
+    assert all(f["other"] for f in form["fields"])
+    assert parse_form(form).fields[1].options == ["Tuscany", "Amalfi"]
+    assert "1 to 5" in _questions_form([])

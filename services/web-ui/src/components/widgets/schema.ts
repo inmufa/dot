@@ -33,8 +33,24 @@ function all<T>(v: unknown[], f: (x: unknown) => T | null): T[] | null {
   return out;
 }
 
-export function parseTable(p: unknown): TableP | null {
-  if (!isRec(p)) return null;
+/** The backend's table shape (columns: ["A"], rows: [["x"]]) as keyed columns and row objects. */
+function keyed(p: Record<string, unknown>): Record<string, unknown> {
+  const cols = p.columns, rows = p.rows;
+  if (!Array.isArray(cols) || !cols.every((c) => typeof c === "string")) return p;
+  const columns = cols.map((label, i) => {
+    const vals = Array.isArray(rows) ? rows.map((r) => (Array.isArray(r) ? r[i] : undefined)) : [];
+    const num = vals.length > 0 && vals.every((v) => v === null || v === undefined || typeof v === "number");
+    return { key: `c${i}`, label, ...(num ? { type: "number" } : {}) };
+  });
+  const asObj = Array.isArray(rows)
+    ? rows.map((r) => (Array.isArray(r) ? Object.fromEntries(r.map((v, i) => [`c${i}`, v as unknown])) : r))
+    : rows;
+  return { ...p, columns, rows: asObj };
+}
+
+export function parseTable(raw: unknown): TableP | null {
+  if (!isRec(raw)) return null;
+  const p = keyed(raw);
   const cols = list(p.columns, CAPS.cols);
   const rows = Array.isArray(p.rows) && p.rows.length <= CAPS.rows ? p.rows : null;
   if (!cols || !rows) return null;

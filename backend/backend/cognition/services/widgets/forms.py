@@ -32,6 +32,7 @@ FieldType = Literal[
 OPTION_TYPES = ("single_select", "multi_select", "rank")
 MAX_FIELDS = 8
 MAX_TEXT_ANSWER = 2000
+MAX_OTHER_ANSWER = 300  # free-text 'Other' answer to a choice
 MAX_VALUES_JSON = 20_000
 _ID = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -51,6 +52,8 @@ class FormField(BaseModel):
     step: Num | None = Field(default=None, gt=0)
     placeholder: text(80) | None = None
     multiline: StrictBool = False
+    # single/multi select: the user may also type an answer that is not an option
+    other: StrictBool = False
 
     @model_validator(mode="after")
     def _consistent(self) -> "FormField":
@@ -64,6 +67,9 @@ class FormField(BaseModel):
                 raise ValueError(msg)
         elif opts is not None:
             msg = f"field '{self.id}' ({self.type}) takes no options"
+            raise ValueError(msg)
+        if self.other and self.type not in ("single_select", "multi_select"):
+            msg = f"field '{self.id}': other only works on single or multi select"
             raise ValueError(msg)
         if self.type == "slider" and (self.min is None or self.max is None):
             msg = f"slider '{self.id}' needs min and max"
@@ -139,12 +145,18 @@ def _checked(field: FormField, value: Any, *, is_default: bool = False) -> Any: 
         return soft_clean(value, MAX_TEXT_ANSWER)
     opts = field.options or []
     if t == "single_select":
+        if isinstance(value, str) and field.other and value.strip() and not is_default:
+            return value if value in opts else soft_clean(value, MAX_OTHER_ANSWER)
         if not isinstance(value, str) or value not in opts:
             _fail(field, f"must be one of {opts}")
         return value
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
         _fail(field, "must be a list of options")
-    if len(set(value)) != len(value) or any(v not in opts for v in value):
+    extra = [v for v in value if v not in opts]
+    if field.other and not is_default and len(extra) == 1 and extra[0].strip():
+        value = [v if v in opts else soft_clean(v, MAX_OTHER_ANSWER) for v in value]
+        extra = []
+    if len(set(value)) != len(value) or extra:
         _fail(field, f"must be unique items from {opts}")
     if t == "rank" and sorted(value) != sorted(opts):
         _fail(field, "must list every option exactly once, in order")

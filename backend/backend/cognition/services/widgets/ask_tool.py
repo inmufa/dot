@@ -14,11 +14,15 @@ from backend.core.exceptions import DomainException
 
 MIN_OPTIONS, MAX_OPTIONS = 2, 4
 DESCRIPTION = (
-    "Ask the user and wait for the answer. Quick question: question + options "
-    "[{label, description}] (2-4), multi_select? . Form for several answers: "
-    "fields [{id, type: single_select|multi_select|text|number|slider|toggle|date|rank, "
-    "label, options?, min?, max?}]. Use it when you need a choice, not for chatting."
+    "Ask the user and wait for the answer. Only when a missing choice would really "
+    "change the result; otherwise pick a sensible default. One question: question + "
+    "options [{label, description}] (2-4), multi_select?. Several questions at once "
+    "(shown one per page, each with an Other box): questions [{question, options "
+    "[label] (2-6), multi_select?}] (up to 5). Other inputs: fields [{id, type: "
+    "single_select|multi_select|text|number|slider|toggle|date|rank, label, options?, "
+    "min?, max?}]. Not for chatting."
 )
+MAX_QUESTIONS = 5
 
 
 def _options(raw: Any) -> list[QuestionOption] | str:
@@ -112,9 +116,53 @@ async def _ask_options(ctx: ToolContext, a: dict[str, Any]) -> ToolResult:
     return ToolResult(call_id="", output="User answered. " + ". ".join(parts))
 
 
+def _questions_form(raw: Any) -> tuple[dict[str, Any], list[str]] | str:
+    """`questions` as a form of choice fields with Other, plus each question's text."""
+    if not isinstance(raw, list) or not 1 <= len(raw) <= MAX_QUESTIONS:
+        return f"questions must be a list of 1 to {MAX_QUESTIONS} items"
+    fields, texts = [], []
+    for n, q in enumerate(raw, 1):
+        if not isinstance(q, dict) or not str(q.get("question", "")).strip():
+            return f"question {n} needs a question text"
+        opts = [
+            str(o.get("label", "") if isinstance(o, dict) else o).strip()
+            for o in q.get("options") or []
+        ]
+        texts.append(str(q["question"]).strip())
+        fields.append(
+            {
+                "id": f"q{n}",
+                "type": "multi_select" if q.get("multi_select") else "single_select",
+                "label": texts[-1][:120],
+                "options": opts,
+                "other": True,
+            }
+        )
+    return {"fields": fields}, texts
+
+
+async def _ask_questions(ctx: ToolContext, a: dict[str, Any]) -> ToolResult:
+    built = _questions_form(a.get("questions"))
+    if isinstance(built, str):
+        return _fail(f"Invalid questions: {built}")
+    form, texts = built
+    result = await _ask_form(ctx, form)
+    if result.is_error or not result.output.startswith("User submitted: "):
+        return result
+    values = json.loads(result.output.removeprefix("User submitted: "))
+    lines = []
+    for n, text in enumerate(texts, 1):
+        v = values.get(f"q{n}")
+        shown = ", ".join(v) if isinstance(v, list) else (v or "(no answer)")
+        lines.append(f"- {text}: {shown}")
+    return ToolResult(call_id="", output="User answered:\n" + "\n".join(lines))
+
+
 async def run_ask(ctx: ToolContext, a: dict[str, Any]) -> ToolResult:
     if ctx.agent is None or ctx.emit is None:
         return _fail("Questions are not available here.")
+    if a.get("questions") is not None:
+        return await _ask_questions(ctx, a)
     if a.get("fields") is not None:
         return await _ask_form(ctx, a)
     if a.get("options") is None:
@@ -145,6 +193,18 @@ ASK_TOOL = Tool(
                     },
                 },
                 "multi_select": {"type": "boolean"},
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "question": {"type": "string"},
+                            "options": {"type": "array", "items": {"type": "string"}},
+                            "multi_select": {"type": "boolean"},
+                        },
+                        "required": ["question", "options"],
+                    },
+                },
                 "title": {"type": "string"},
                 "fields": {"type": "array", "items": {"type": "object"}},
             },

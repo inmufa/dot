@@ -134,3 +134,23 @@ async def test_plain_errors_skip_the_browser():
     r = await t.run(ctx(), {"url": "http://example.com/gone"})
     assert r.is_error
     assert not b.calls
+
+
+async def test_a_walled_site_fails_fast_the_second_time(monkeypatch):
+    monkeypatch.setattr(
+        "backend.cognition.services.tools.web.fetch.CHALLENGE_WAIT_S", 0
+    )
+    hits = []
+
+    def handler(req):
+        hits.append(req)
+        return httpx.Response(503)
+
+    b = FakeBrowser(WALL, WALL)
+    t = make_fetch_tool(fetcher(handler), browser=b)
+    await t.run(ctx(), {"url": "http://example.com/a"})
+    n = len(hits)
+    r = await t.run(ctx(), {"url": "http://www.example.com/other"})
+    assert r.is_error
+    assert "blocked automated readers" in r.output
+    assert len(hits) == n  # no network the second time

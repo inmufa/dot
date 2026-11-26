@@ -37,22 +37,19 @@ function toolStatus(t: Tool): string {
 
 export interface LiveStatus { label: string; kind: "start" | "think" | "tool" | "draft" | "review" | "you" | "plan" }
 
-const size = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k chars` : `${n} chars`);
-
 /** What a tool call still being written will do, with its size so far. */
 function draftStatus(d: { name: string; target: string; chars: number }): string {
   const t = d.target;
-  const big = d.chars > 300 ? ` (${size(d.chars)})` : "";
   switch (d.name) {
-    case "Write": return `Writing ${file(t) || "a file"}${big}`;
-    case "Edit": return `Editing ${file(t) || "a file"}${big}`;
+    case "Write": return `Writing ${file(t) || "a file"}`;
+    case "Edit": return `Editing ${file(t) || "a file"}`;
     case "WebSearch": return t ? `Searching: ${t}` : "Writing a search";
     case "ImageSearch": return t ? `Finding images: ${t}` : "Finding images";
     case "WebFetch": return host(t) ? `Opening ${host(t)}` : "Picking a page to read";
-    case "Bash": return t ? `Preparing a command: ${t.slice(0, 60)}` : `Writing a command${big}`;
-    case "Present": return `Building a view${big}`;
+    case "Bash": return t ? `Preparing a command: ${t.slice(0, 60)}` : "Writing a command";
+    case "Present": return "Building a view";
     case "Agent": return "Briefing a helper";
-    default: return `Preparing ${d.name}${big}`;
+    default: return `Preparing ${d.name}`;
   }
 }
 

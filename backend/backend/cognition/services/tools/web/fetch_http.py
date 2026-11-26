@@ -310,8 +310,10 @@ class SafeFetcher:
                         # page (confirmed live: Wikimedia's - identical request
                         # succeeds via Python's stdlib http.client, same IP, same
                         # moment). Fall back to that, peer re-checked afterwards.
-                        if exc.code != FETCH_FAILED or "403" not in str(
-                            exc.ctx.get("detail", "")
+                        detail = str(exc.ctx.get("detail", ""))
+                        # a dropped connection is often the same edge refusing httpx
+                        if exc.code != FETCH_FAILED or not (
+                            "403" in detail or "RemoteProtocolError" in detail
                         ):
                             raise
                         out = await self._send_stdlib(target, pol)

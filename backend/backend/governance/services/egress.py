@@ -33,11 +33,19 @@ def looks_encoded(text: str) -> str | None:
         if len(tok) >= 32 and _entropy(tok) >= _ENTROPY:  # noqa: PLR2004
             return f"long encoded value ({tok[:12]}...)"
     for tok in _SLUGGED.findall(text):  # base64url / hex-like run joined by - or _
-        if "-" in tok or "_" in tok:
-            digits = sum(c.isdigit() for c in tok) / len(tok)
-            if digits >= 0.3 and _entropy(tok) >= _ENTROPY:  # noqa: PLR2004
-                return f"long encoded value ({tok[:12]}...)"
+        if ("-" in tok or "_" in tok) and _mixed_chunks(tok):
+            return f"long encoded value ({tok[:12]}...)"
     return None
+
+
+def _mixed_chunks(tok: str) -> bool:
+    """Most chunks mix letters and digits (uuid, hex, base64url). A readable
+    slug splits into plain words and plain numbers: 'italy-hotels-100200445411'."""
+    chunks = [c for c in re.split(r"[-_]", tok) if c]
+    mixed = [
+        c for c in chunks if any(x.isdigit() for x in c) and any(x.isalpha() for x in c)
+    ]
+    return len(mixed) * 2 >= len(chunks) and _entropy(tok) >= _ENTROPY
 
 
 def _url_reason(taint: TaintStore, session: str, url: str) -> str | None:
