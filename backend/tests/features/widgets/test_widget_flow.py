@@ -194,7 +194,7 @@ def test_subagents_get_neither_tool(app: FastAPI):
         assert not {"Ask", "Present"} & set(tool_names(kind, names))
 
 
-PREFIX_SHA = "b5f0d8ad977da17f2fe798863269b853e8ea147ab3fea42de418f9450580695b"
+PREFIX_SHA = "536af271572a2224f42f303ca5249724ac0ccbcb348dc92c95bb2714d004eeed"
 
 
 async def test_prefix_is_byte_stable_and_pinned(

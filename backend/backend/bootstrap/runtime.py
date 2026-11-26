@@ -19,6 +19,10 @@ from backend.cognition.services.interaction.wiring import build_agent_services
 from backend.cognition.services.skill_loader import SkillRegistry, sandbox_probe
 from backend.cognition.services.tools.executor import default_registry
 from backend.cognition.services.tools.registry import ToolRegistry
+from backend.cognition.services.tools.telegram_tool import (
+    describe_send as telegram_describe_send,
+)
+from backend.cognition.services.tools.telegram_tool import make_telegram_tools
 from backend.cognition.services.tools.web import add_web_tools
 from backend.core.db import create_schema, make_engine, make_sessionmaker
 from backend.governance.services.approvals import ApprovalRegistry
@@ -67,6 +71,10 @@ async def _skills(
     skills.probe = sandbox_probe(sandbox)
     registry = default_registry(skills)
     web_closers = add_web_tools(registry, settings)
+    if settings.telegram_dir is not None:
+        for tool in make_telegram_tools(settings.telegram_dir.expanduser()):
+            registry.add(tool)
+        registry.describers["TelegramSend"] = telegram_describe_send
     skills.set_environment({d.name for d in registry.definitions()})
     await skills.ensure_binaries()
     return skills, registry, web_closers

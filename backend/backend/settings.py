@@ -77,6 +77,8 @@ class Settings(BaseSettings):
     web_search: bool = True
     web_fetch: bool = True
     web_unsafe_allow_loopback: bool = False  # TEST ONLY: WebFetch may reach 127.0.0.0/8
+    # Telegram: off unless a telethon project dir (tg.py + .env + session files) is mounted.
+    telegram_dir: Path | None = None
 
     # Credential vault (docs/security.md). Without a key the vault stays off.
     vault_key: str | None = Field(default=None, repr=False)  # 64 hex chars

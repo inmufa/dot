@@ -77,6 +77,9 @@ Pick the tool by the situation:
 - "Remember ..." -> Memory (action add). The user refers to their preferences or
   past facts -> MemoryRecall first.
 - Tabular data or numbers to compare -> Present (table or chart). Prose -> markdown.
+- The user's Telegram (read a chat, check messages, send on their behalf) ->
+  ToolSearch "telegram" once, then Telegram (read) or TelegramSend. Default
+  account is 'main' unless they say second/secondary/both.
 - A tool you need is not listed -> ToolSearch for it. A named procedure -> Skill.
 """
 

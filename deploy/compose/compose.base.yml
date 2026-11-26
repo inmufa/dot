@@ -152,6 +152,9 @@ services:
       # Read-only views for GET /v1/models and /v1/telemetry (no docker socket).
       DOT_MODELS_DIR: /models
       DOT_VRAM_SYSFS: /vram
+      # Telegram tool: off unless DOT_TELEGRAM_DIR points at a telethon project
+      # (tg.py + .env + session files) on the host.
+      DOT_TELEGRAM_DIR: ${DOT_TELEGRAM_DIR:-}
     volumes:
       - dot-data:/data
       - ../../models:/models:ro
@@ -161,6 +164,9 @@ services:
       - dot-memory:/memory
       # Read-only: the backend reads .dot/settings.json and .dot/skills from here.
       - ${DOT_WORKSPACE_DIR:-../../workspace}:/workspace:ro
+      # Telegram session files, only when DOT_TELEGRAM_DIR is set: add the mount
+      # (rw, same files the host scripts use) in deploy/compose/compose.local.yml,
+      # e.g. "- ~/telethon:/telegram", and set DOT_TELEGRAM_DIR=/telegram in .env.
     ports:
       - "127.0.0.1:8000:8000"
     mem_limit: 512m
