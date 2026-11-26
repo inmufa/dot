@@ -77,7 +77,7 @@ function ItemEntry({ item, time, i, actions, first, hideThinking }: { item: Item
   }
 }
 
-export function TurnView({ turn, isLast }: { turn: Turn; isLast: boolean }) {
+export function TurnView({ turn, isLast, live = null }: { turn: Turn; isLast: boolean; live?: React.ReactNode }) {
   const { chat } = useApp();
   const text = answerText(turn);
   const u = turn.user;
@@ -102,6 +102,7 @@ export function TurnView({ turn, isLast }: { turn: Turn; isLast: boolean }) {
           {u.queued && <span className="rec queued-note">queued, sends when the current turn ends</span>}
         </Entry>
       )}
+      {live}
       {turn.parts.map((p) => {
         const i = Math.min(n++, 6);
         if (p.kind === "activity") {

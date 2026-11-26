@@ -44,11 +44,11 @@ function TranscriptView({ items, running, sessionId, planning, approval, questio
             return (
               <Fragment key={t.id}>
                 {label && <div className="day rec" role="separator"><span>{label}</span></div>}
-                <TurnView turn={t} isLast={i === turns.length - 1} />
+                {/* the live line sits under the running prompt, so the answer grows below it */}
+                <TurnView turn={t} isLast={i === turns.length - 1} live={running && i === turns.length - 1 ? <LiveLine status={status} items={items} startedAt={startedAt} /> : null} />
               </Fragment>
             );
           })}
-          {running && <LiveLine status={status} items={items} startedAt={startedAt} />}
         </div>
       </div>
       <div className="sr-only" role="status" aria-live="polite">{announce}</div>
