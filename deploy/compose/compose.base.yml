@@ -41,6 +41,9 @@ services:
       LLAMA_ARG_OFFLINE: "1"
       HF_HUB_OFFLINE: "1"
       DO_NOT_TRACK: "1"
+      # Saved prompt states live in host RAM (llama.cpp default 8 GiB): keep them
+      # well under mem_limit or the container is OOM-killed mid-turn.
+      LLAMA_ARG_CACHE_RAM: ${DOT_LLM_CACHE_RAM:-512}
     mem_limit: ${DOT_LLM_MEM_LIMIT:-1536m}
     # GPU access is the device cgroup plus group_add, neither of which needs a
     # capability; Mesa/radv opens the render node as a plain user.
