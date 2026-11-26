@@ -21,8 +21,8 @@
 .e-user .entry-body { display: flex; flex-direction: column; align-items: flex-end; }
 .e-user .msg-actions { justify-content: flex-end; margin: var(--s-1) calc(-1 * var(--s-2)) 0 0; }
 .e-user .queued-note { margin-top: var(--s-1); }
-.u-block { display: grid; gap: var(--s-2); justify-items: end; max-width: 80%; min-width: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-bubble); background: var(--surface-2); }
-.u-text { font-size: var(--fs-prose); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; min-width: 0; max-width: 100%; justify-self: start; text-align: start; }
+.u-block { display: grid; gap: var(--s-2); justify-items: end; max-width: 80%; min-width: 0; }
+.u-text { font-size: var(--fs-prose); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; min-width: 0; max-width: 100%; text-align: start; padding: var(--s-3) var(--s-4); border-radius: var(--r-bubble); background: var(--surface-2); }
 .u-block .uatts { justify-content: flex-end; margin: 0; }
 .queued-note { display: block; margin-top: var(--s-1); text-align: right; }
 .u-block[data-queued] { opacity: 0.6; }

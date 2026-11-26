@@ -60,6 +60,12 @@ async def list_sessions(  # noqa: PLR0913, PLR0917
     return await infos(request, rows, hits)
 
 
+@router.get("/{session_id}")
+async def get_session(request: Request, session_id: str) -> SessionInfo:
+    row = await service(request).get(session_id)
+    return await info(request, row)
+
+
 @router.patch("/{session_id}")
 async def patch_session(
     request: Request, session_id: str, body: SessionPatch

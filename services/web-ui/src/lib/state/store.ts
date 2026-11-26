@@ -28,6 +28,7 @@ class ChatStore {
   private scheduled = false;
   private phases: Record<string, DotPhase> = {};
   private phasesVersion = -1;
+  private busyPoll = new Set<string>();
 
   subscribe = (fn: Listener): (() => void) => {
     this.listeners.add(fn);
@@ -90,10 +91,57 @@ class ChatStore {
       void api.inject(id, text).catch(() => undefined);
       return;
     }
+    // this tab thinks the session is idle, but another tab/reload may have a turn running
+    // elsewhere (code 2001). Check before opening the stream so a stale local state queues
+    // instead of failing outright.
+    if (await this.isBackendBusy(id)) {
+      this.dispatch(id, { type: "enqueue", id: `q${Date.now()}${Math.floor(Math.random() * 1e4)}`, text });
+      void this.waitThenSend(id);
+      return;
+    }
     this.loaded.add(id);
     const { attInfo, ...wire } = opts;
     this.dispatch(id, { type: "send", text, now: Date.now(), ...(attInfo?.length ? { atts: attInfo } : {}) });
     await this.stream(id, chatUrl(id), { message: text, ...wire });
+  }
+
+  private async isBackendBusy(id: string): Promise<boolean> {
+    try {
+      return (await api.session(id)).state !== "idle";
+    } catch {
+      return false;
+    }
+  }
+
+  /** Poll until the turn running elsewhere ends, refresh history, then send the queued message. */
+  private async waitThenSend(id: string): Promise<void> {
+    if (this.busyPoll.has(id)) return;
+    this.busyPoll.add(id);
+    try {
+      for (let i = 0; i < 200; i++) {
+        await new Promise((r) => setTimeout(r, 3000));
+        let busy = true;
+        try {
+          busy = (await api.session(id)).state !== "idle";
+        } catch {
+          /* keep waiting */
+        }
+        if (!busy) break;
+      }
+    } finally {
+      this.busyPoll.delete(id);
+    }
+    const next = this.get(id).queue[0];
+    if (!next) return;
+    this.dispatch(id, { type: "dequeue", id: next.id });
+    try {
+      const msgs = await api.messages(id);
+      this.dispatch(id, { type: "load", items: itemsFromMessages(msgs) });
+      this.loaded.add(id);
+    } catch {
+      /* keep the stale items, still try to send */
+    }
+    await this.send(id, next.text);
   }
 
   /** Re-run the last turn (backend `regenerate`); the last assistant output is dropped locally first. */

@@ -35,6 +35,15 @@ async def test_patch_title_pin_archive_effort_project(authed: AsyncClient):
     assert [s["id"] for s in shown] == [sid]
 
 
+async def test_get_one_session(authed: AsyncClient):
+    sid = await make(authed)
+    r = await authed.get(f"/v1/sessions/{sid}")
+    assert r.status_code == 200
+    assert r.json()["id"] == sid
+    assert r.json()["state"] == "idle"
+    assert (await authed.get("/v1/sessions/Sxxxxxxxxx")).status_code == 404
+
+
 async def test_patch_rejects_a_bad_effort_and_unknown_session(authed: AsyncClient):
     sid = await make(authed)
     assert (

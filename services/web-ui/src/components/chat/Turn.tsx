@@ -96,7 +96,7 @@ export function TurnView({ turn, isLast, live = null }: { turn: Turn; isLast: bo
         <Entry time={stamper()(u.at)} i={0} className="e-user">
           <div className="u-block" data-queued={u.queued || undefined}>
             {u.atts?.length ? <UserAtts items={u.atts} /> : null}
-            <div className="u-text" dir="auto">{u.text}</div>
+            {u.text ? <div className="u-text" dir="auto">{u.text}</div> : null}
           </div>
           <MessageActions kind="user" itemId={u.id} text={u.text} at={u.at} canRetry={isLast && !chat.running && !text} />
           {u.queued && <span className="rec queued-note">queued, sends when the current turn ends</span>}

@@ -58,6 +58,7 @@ async function requestText(path: string): Promise<string> {
 
 export const api = {
   sessions: (archived = false) => request<SessionInfo[]>(`/v1/sessions${archived ? "?include_archived=1" : ""}`),
+  session: (id: string) => request<SessionInfo>(`/v1/sessions/${enc(id)}`),
   createSession: (mode?: PermissionMode, project?: string | null) =>
     request<SessionInfo>("/v1/sessions", post({ ...(mode ? { mode } : {}), ...(project ? { project } : {}) })),
   patchSession: (id: string, patch: { title?: string; pinned?: boolean; archived?: boolean }) =>
