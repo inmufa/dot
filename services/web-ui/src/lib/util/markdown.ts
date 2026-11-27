@@ -39,7 +39,7 @@ export function safeImageSrc(raw: string): string | null {
 
 // The angle-bracket branch reads to the last `>` before `)` so URLs with an
 // internal `>` (CDN resize templates) are not truncated.
-const IMG = /^!\[([^\]\n]*)\]\(\s*(<[^\n)]*>|[^)\s]+)(?:\s+"[^"]*")?\s*\)/;
+const IMG = /^!\[([^\]\n]*)\]\(\s*(<[^\n)]*>|(?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\s*\)/;
 // Image syntax cut off by the end of the text (still streaming): hide it instead of flashing raw markup.
 const IMG_PARTIAL = /^!(\[[^\]\n]*(\](\([^)\n]*)?)?)?$/;
 
