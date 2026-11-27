@@ -14,9 +14,9 @@ from sqlalchemy import select
 def settings(settings: Settings) -> Settings:
     # these two turns read 6 files + edit one on top of the prefix; needs more
     # headroom than the shared compaction fixture (test_compaction_api.py pins
-    # that one to exactly 7200/5400) so compaction still fires once per
+    # that one to exactly 7600/5700) so compaction still fires once per
     # two_turns_with_compaction, not again on the small "turn three" that follows.
-    return settings.model_copy(update={"llm_context_limit": 7400})
+    return settings.model_copy(update={"llm_context_limit": 10000})
 
 
 async def two_turns_with_compaction(

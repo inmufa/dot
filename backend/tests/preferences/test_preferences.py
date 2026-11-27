@@ -24,5 +24,5 @@ async def test_style_reaches_the_prompt_and_rebuilds_on_change(
     assert "Emojis: at most one or two" in first.text
     await authed.put("/v1/preferences", json={"tone": "blunt", "emoji": "none"})
     after = await tiers.suffix(sid)
-    assert "Emojis: never use them." in after.text
+    assert "Emojis: never output any emoji" in after.text
     assert "direct and blunt" in after.text
