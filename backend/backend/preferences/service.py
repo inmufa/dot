@@ -29,7 +29,11 @@ _TONE = {
 _EMOJI = {
     "normal": "Emojis: fine where they help (headings, short lists), not in every line.",
     "less": "Emojis: at most one or two in a long answer, none in short ones.",
-    "none": "Emojis: never use them.",
+    "none": (
+        "Emojis: never output any emoji or pictographic character, anywhere - "
+        "not in headings, section titles, lists or tables, even if your sources "
+        "use them. Use plain text only."
+    ),
 }
 
 
