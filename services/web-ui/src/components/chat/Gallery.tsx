@@ -52,13 +52,14 @@ function Tile({ it, i, onOpen }: { it: GalleryItem; i: number; onOpen: (i: numbe
 export function Gallery({ items }: { items: GalleryItem[] }) {
   const [open, setOpen] = useState<number | null>(null);
   const n = items.length;
-  const shown = items.slice(0, n > 3 ? 3 : n);
+  const CAP = 5; // show a richer mosaic; overflow collapses into a count pill
+  const shown = items.slice(0, Math.min(n, CAP));
   const Root = n === 1 ? "figure" : "div";
   return (
     <>
-      <Root className="gal" data-n={n > 3 ? "many" : n}>
+      <Root className="gal" data-n={n > CAP ? "many" : n}>
         {shown.map((it, i) => <Tile key={`${i}-${it.src}`} it={it} i={i} onOpen={setOpen} />)}
-        {n > 3 && <span className="gal-count rec"><Images size={13} aria-hidden />{n}</span>}
+        {n > CAP && <span className="gal-count rec"><Images size={13} aria-hidden />{n}</span>}
       </Root>
       {open !== null && (
         <Lightbox items={items.map((it) => ({ src: mediaUrl(it.src), name: it.alt }))} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
