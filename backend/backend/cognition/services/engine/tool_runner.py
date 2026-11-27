@@ -73,6 +73,29 @@ def _call_key(name: str, args: dict[str, Any]) -> str:
     return name + json.dumps(args, sort_keys=True, default=str)
 
 
+def _loop_refusal(turn: Turn, name: str, key: str) -> str | None:
+    """Loop-guard refusal: the same failing or repeating call is blocked."""
+    if turn.fail_counts.get(key, 0) >= _MAX_SAME_FAILS:
+        return (
+            "This exact call already failed repeatedly and is blocked. Do not try "
+            "it again: tell the user what is blocked and what you need from them."
+        )
+    if turn.fail_counts.get(name, 0) >= _MAX_TOOL_FAILS:
+        return (
+            f"'{name}' has failed several times in a row and is blocked for the "
+            "rest of this turn. Stop retrying it with new variations - that is not "
+            "making progress. Tell the user plainly what you were trying to do and "
+            "what is stuck, in words, with no more tool calls this turn."
+        )
+    if turn.repeat_counts.get(key, 0) >= _MAX_SAME_REPEATS:
+        return (
+            "This exact call already ran repeatedly with no progress and is blocked. "
+            "Stop: tell the user plainly what you were trying to do and what's stuck, "
+            "in words, with no more tool calls this turn."
+        )
+    return None
+
+
 def _loop_note(
     turn: Turn, name: str, args: dict[str, Any], result: ToolResult
 ) -> ToolResult:
@@ -250,25 +273,11 @@ class ToolRunner:
         self, turn: Turn, call: ParsedToolCall, args: dict[str, Any]
     ) -> str | None:
         """Model-readable reason this call must not run, or None."""
-        key = _call_key(call.name, args)
-        if turn.fail_counts.get(key, 0) >= _MAX_SAME_FAILS:
-            return (
-                "This exact call already failed repeatedly and is blocked. Do not try "
-                "it again: tell the user what is blocked and what you need from them."
-            )
-        if turn.fail_counts.get(call.name, 0) >= _MAX_TOOL_FAILS:
-            return (
-                f"'{call.name}' has failed several times in a row and is blocked for the "
-                "rest of this turn. Stop retrying it with new variations - that is not "
-                "making progress. Tell the user plainly what you were trying to do and "
-                "what is stuck, in words, with no more tool calls this turn."
-            )
-        if turn.repeat_counts.get(key, 0) >= _MAX_SAME_REPEATS:
-            return (
-                "This exact call already ran repeatedly with no progress and is blocked. "
-                "Stop: tell the user plainly what you were trying to do and what's stuck, "
-                "in words, with no more tool calls this turn."
-            )
+        if (
+            loop := _loop_refusal(turn, call.name, _call_key(call.name, args))
+        ) is not None:
+            turn.refusals += 1  # the engine forces a final answer after a few of these
+            return loop
         for gate in self.call_gates:
             if (refusal := gate(turn, call)) is not None:
                 return refusal

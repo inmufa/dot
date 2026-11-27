@@ -70,6 +70,18 @@ _EMPTY_NUDGE = (
     "Reply to the user now.\n</system-reminder>"
 )
 _PROMOTE_MAX = 1200
+# after this many loop-guard refusals the model gets no more tools this turn: a 9B keeps
+# calling blocked tools even when told to stop, so the engine ends it instead
+_MAX_REFUSALS = 3
+_WRAP_UP = (
+    "<system-reminder>Tool use is over for this turn: your last calls were blocked. "
+    "Answer the user now in plain words: what you found, what is stuck, and what "
+    "they could do next. Do not call any tool.</system-reminder>"
+)
+_WRAP_FALLBACK = (
+    "I stopped here: the tools I needed kept failing or repeating without progress. "
+    "Tell me how you want to continue, or give me a different source to try."
+)
 _SKIPPED = "Skipped: another tool call in the same message was malformed. Re-send it."
 
 
@@ -321,6 +333,9 @@ class ReactEngine:
             messages = to_chat_messages(
                 await self._ctx.system(turn.public_id), rows, kept
             )
+            wrap_up = turn.refusals >= _MAX_REFUSALS
+            if wrap_up:  # appended last, so the cached prompt prefix is untouched
+                messages.append({"role": "user", "content": _WRAP_UP})
             active = (
                 self._agent.activations.names(turn.public_id) if self._agent else []
             )
@@ -358,6 +373,11 @@ class ReactEngine:
                     )
                 raise
             calls = _unique_ids(finish.tool_calls, await self._store.load(turn.pk))
+            if wrap_up:
+                calls = []  # any call now would only be refused again
+                if not text.strip():
+                    text = _WRAP_FALLBACK
+                    yield TokenEvent(text=text)
             nudge, promoted = self._empty_reply(turn, calls, text, thought)
             if promoted:
                 text = promoted

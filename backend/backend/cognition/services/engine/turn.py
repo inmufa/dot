@@ -36,6 +36,9 @@ class Turn:
     repeat_counts: dict[str, int] = field(
         default_factory=dict
     )  # same call, same arguments, repeated
+    refusals: int = (
+        0  # loop-guard refusals this turn; enough of them force a final answer
+    )
     stop_hooked: bool = False
     empty_retried: bool = False  # the "no visible answer" nudge was already sent
     # Subagent runs: nesting depth, UI label and the root session's public id.

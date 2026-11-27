@@ -62,3 +62,14 @@ def test_exact_repeat_still_blocks() -> None:
     refusal = runner._refusal(turn, call, args)
     assert refusal is not None
     assert "already failed repeatedly" in refusal
+
+
+def test_loop_refusals_are_counted() -> None:
+    turn = Turn(pk=1, public_id="S1")
+    for i in range(_MAX_TOOL_FAILS):
+        _loop_note(turn, "Bash", {"command": f"run-{i}"}, _err("Bash", i))
+    runner = _runner()
+    for i in range(2):
+        call = ParsedToolCall(id=f"n{i}", name="Bash", arguments={"command": f"x{i}"})
+        assert runner._refusal(turn, call, call.arguments) is not None
+    assert turn.refusals == 2

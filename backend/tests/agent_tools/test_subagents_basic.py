@@ -141,7 +141,7 @@ async def test_report_is_capped(authed: AsyncClient, llm: RoutedLLM):
 async def test_iteration_cap_and_empty_report(authed: AsyncClient, llm: RoutedLLM):
     llm.scripts = [reply(calls=[agent("task-I")]), reply("ok")]
     llm.routes["task-I"] = [
-        reply(f"step {i}", [("Glob", {"pattern": "*.nothing"})]) for i in range(20)
+        reply(f"step {i}", [("Glob", {"pattern": f"*.nothing{i}"})]) for i in range(20)
     ]
     out = results(await chat(authed, await session(authed)))[0]["output"]
     assert out.endswith("[stopped at the iteration limit]")

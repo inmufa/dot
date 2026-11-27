@@ -98,7 +98,8 @@ def render(results: list[dict[str, Any]], a: dict[str, Any]) -> str:
     lines: list[str] = []
     for item in results:
         url = str(item.get("url") or "")
-        if not url.startswith(("http://", "https://")):
+        # some engines return host-less redirects (http:///go/...): unfetchable, so skip
+        if not url.startswith(("http://", "https://")) or not urlsplit(url).hostname:
             continue
         if (allowed and not host_in(url, allowed)) or host_in(url, blocked):
             continue
