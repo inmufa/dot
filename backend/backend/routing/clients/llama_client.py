@@ -153,6 +153,27 @@ class LlamaClient:
             raise DomainException(LLM_UNAVAILABLE) from exc
         return _THINK.sub("", text).strip()
 
+    async def prewarm(
+        self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]
+    ) -> bool:
+        """Prefill a prompt into llama-server's cache, generating one token."""
+        payload: dict[str, Any] = {
+            "model": self._model,
+            "messages": messages,
+            "stream": False,
+            "cache_prompt": True,
+        }
+        if tools:
+            payload["tools"] = tools
+        self._sampling.apply(payload)
+        payload["max_tokens"] = 1
+        try:
+            r = await self._client.post(f"{self._base}/chat/completions", json=payload)
+        except httpx.HTTPError as exc:
+            logger.warning("llm prewarm failed: %s", type(exc).__name__)
+            return False
+        return r.status_code == httpx.codes.OK
+
     async def _lines(self, payload: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
         try:
             async with self._client.stream(

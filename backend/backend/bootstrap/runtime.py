@@ -32,6 +32,7 @@ from backend.routing.clients.llama_client import LlamaClient, Sampling
 from backend.routing.clients.llm_types import LLMClient
 from backend.routing.clients.sandbox_client import SandboxClient
 from backend.routing.services.budget import LimitWatcher
+from backend.routing.services.prewarm import Prewarmer
 from backend.sessions.services.transcript import TranscriptStore
 from backend.settings import Settings
 
@@ -229,6 +230,10 @@ async def build_runtime(
         react,
     )
     closers = [*await build_phase5(deps), *await build_features(deps)]
+    prewarmer = None
+    if llm is None and isinstance(llm_client, LlamaClient):
+        prewarmer = Prewarmer(llm_client, react.warm_request)
+        prewarmer.start()
     return Runtime(
         engine,
         llm_client,
@@ -239,5 +244,6 @@ async def build_runtime(
             *web_closers,
             *closers,
             *([watcher.aclose] if watcher else []),
+            *([prewarmer.stop] if prewarmer else []),
         ],  # closed last-in first: MCP and scheduler lead
     )

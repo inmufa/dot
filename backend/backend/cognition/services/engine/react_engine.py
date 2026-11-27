@@ -293,6 +293,14 @@ class ReactEngine:
     def prefix_text(self) -> str:
         return self._compiler.prefix
 
+    def warm_request(self) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Messages + tools whose rendered prompt starts like every fresh turn."""
+        messages = [
+            {"role": "system", "content": self._compiler.system_prompt},
+            {"role": "user", "content": "."},
+        ]
+        return messages, self._registry.openai_schemas()
+
     def system_for(self, suffix: str) -> str:
         return self._ctx.system_for(suffix)
 
