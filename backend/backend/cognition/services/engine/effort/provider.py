@@ -51,7 +51,7 @@ class EffortProvider:
             try:
                 requested = Effort((await self._sessions.get(turn.public_id)).effort)
             except (DomainException, ValueError):
-                requested = Effort.MEDIUM
+                requested = Effort.OFF
         level, ultra = effective(requested, turn.text, voice=turn.options.voice)
         state = build_state(
             requested,

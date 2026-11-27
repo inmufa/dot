@@ -38,7 +38,7 @@ async def infos(
                 project=r.project,
                 parent_id=r.parent_id,
                 parent_seq=r.parent_seq,
-                effort=Effort(r.effort or "medium"),
+                effort=Effort(r.effort or "off"),
                 last_message_at=a.last_message_at if a else None,
                 message_count=a.count if a else 0,
                 state=run_state(state, r.public_id),

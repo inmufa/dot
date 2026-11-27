@@ -21,7 +21,7 @@ async def test_options_follow_request_and_session(authed, llm: ScriptedLLM, app)
     llm.scripts = [reply("a"), reply("b"), reply("c")]
     sid = await new_session(authed)
     await chat(authed, sid)
-    assert llm.requests[0]["options"].max_tokens is None  # medium
+    assert llm.requests[0]["options"].max_tokens == 8192  # off (default)
     await chat(authed, sid, effort="off")
     o = llm.requests[1]["options"]
     assert o.thinking is False
@@ -41,9 +41,9 @@ async def test_ultrathink_is_this_turn_only(authed, llm: ScriptedLLM):
     usage = next(e for e in ev if e["type"] == "usage")
     assert usage["effort"]["level"] == "max"
     assert usage["effort"]["ultrathink"] is True
-    assert usage["effort"]["requested"] == "medium"
+    assert usage["effort"]["requested"] == "off"
     await chat(authed, sid, "plain")
-    assert llm.requests[-1]["options"].max_tokens is None
+    assert llm.requests[-1]["options"].max_tokens == 8192  # back to default off
 
 
 async def test_max_adds_one_self_check(authed, llm: ScriptedLLM):

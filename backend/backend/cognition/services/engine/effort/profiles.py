@@ -27,7 +27,10 @@ class Profile:
 
 
 PROFILES: dict[Effort, Profile] = {
-    Effort.OFF: Profile(False, 2048, None, 0.7, 0.8, 1.5),
+    # Default working mode: thinking off so the whole output drafts via n-gram spec
+    # decode (~2.4x). Cap is generous because file rewrites run here now, not just
+    # quick replies; the voice path keeps its own one-sentence hint.
+    Effort.OFF: Profile(False, 8192, None, 0.7, 0.8, 1.5),
     Effort.LOW: Profile(
         True,
         3072,

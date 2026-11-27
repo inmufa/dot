@@ -33,9 +33,7 @@ class Session(Base):
     project: Mapped[str | None] = mapped_column(String(64), default=None)
     parent_id: Mapped[str | None] = mapped_column(String(10), default=None)
     parent_seq: Mapped[int | None] = mapped_column(Integer, default=None)
-    effort: Mapped[str] = mapped_column(
-        String(8), default="medium", server_default="medium"
-    )
+    effort: Mapped[str] = mapped_column(String(8), default="off", server_default="off")
 
 
 class Message(Base):

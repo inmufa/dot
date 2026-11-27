@@ -9,7 +9,7 @@ async def test_new_session_has_the_v2_fields(authed: AsyncClient):
     assert body["id"] == sid
     assert body["pinned"] is False
     assert body["archived"] is False
-    assert body["effort"] == "medium"
+    assert body["effort"] == "off"
     assert body["state"] == "idle"
     assert body["message_count"] == 0
     assert body["parent_id"] is None

@@ -24,14 +24,15 @@ def test_effort_reaches_llama_body(backend_url: str, fake: FakeLlama):
     _chat(backend_url, sid, message="hi", effort="off")
     off = fake.requests[0]
     assert off["chat_template_kwargs"] == {"enable_thinking": False}
-    assert off["max_tokens"] == 2048
+    assert off["max_tokens"] == 8192
     assert "reasoning_effort" not in off
     _chat(backend_url, sid, message="hi", effort="high")
     high = fake.requests[1]
     assert high["chat_template_kwargs"] == {"enable_thinking": True}
     assert high["max_tokens"] == 12000
-    ev = _chat(backend_url, sid, message="hi")
-    assert "max_tokens" not in fake.requests[2]  # medium: client default
+    ev = _chat(backend_url, sid, message="hi")  # no effort -> default off
+    assert fake.requests[2]["max_tokens"] == 8192
+    assert fake.requests[2]["chat_template_kwargs"] == {"enable_thinking": False}
     usage = next(e for e in ev if e["type"] == "usage")
-    assert usage["effort"]["level"] == "medium"
+    assert usage["effort"]["level"] == "off"
     assert usage["prompt_tokens"] > 0

@@ -17,7 +17,7 @@ SESSION_DELETE_UNCONFIRMED = 2030
 class CreateSession(BaseModel):
     mode: PermissionMode = PermissionMode.DEFAULT
     project: str | None = None
-    effort: Effort = Effort.MEDIUM
+    effort: Effort = Effort.OFF
 
 
 class SetMode(BaseModel):
