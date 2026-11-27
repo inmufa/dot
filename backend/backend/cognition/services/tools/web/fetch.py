@@ -16,7 +16,10 @@ from backend.cognition.services.tools.web.page_text import TtlCache, to_text
 from backend.core.exceptions import DomainException
 from backend.core.text import strip_control_tags
 
-OUTPUT_CHARS = 22_000  # page text cap plus header lines
+# Page text cap plus header lines. Each char fetched becomes prompt-cache prefill
+# next turn (~215 tok/s on the RX 580), so keep it tight: the summarizer keeps the
+# head and tail, and the model re-fetches or searches if it needs more.
+OUTPUT_CHARS = 14_000
 BROWSER_CHARS = 20_000
 # one hidden worker context for all fallbacks, apart from the visible agent browser
 BROWSER_SESSION = "webfetch"
