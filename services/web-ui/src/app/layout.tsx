@@ -7,6 +7,8 @@ import "@/styles/brand.css";
 import "@/styles/palettes.css";
 import "@/styles/palettes-code.css";
 import "@/styles/tokens.css";
+import "@/styles/glass.css";
+import "@/styles/background.css";
 import "@/styles/motion.css";
 import "@/styles/base.css";
 import "@/styles/ui.css";
@@ -31,13 +33,13 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f0f8fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#090e11" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f5f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#13110f" },
   ],
 };
 
-// Runs before paint so the saved theme never flashes.
-const THEME_BOOT = `try{var s=JSON.parse(localStorage.getItem("dot.settings")||"{}");if(s.theme==="light"||s.theme==="dark")document.documentElement.setAttribute("data-theme",s.theme);if(/^(clay|ink|plum|sand|mono)$/.test(s.palette))document.documentElement.setAttribute("data-palette",s.palette);if(s.density==="compact")document.documentElement.setAttribute("data-density","compact")}catch(e){}`;
+// Runs before paint so the saved theme never flashes. data-refract: Chromium only can refract a backdrop (see glass.css).
+const THEME_BOOT = `try{var s=JSON.parse(localStorage.getItem("dot.settings")||"{}");if(s.theme==="light"||s.theme==="dark")document.documentElement.setAttribute("data-theme",s.theme);if(/^(clay|ink|plum|sand|mono)$/.test(s.palette))document.documentElement.setAttribute("data-palette",s.palette);if(s.density==="compact")document.documentElement.setAttribute("data-density","compact");if(s.glass==="frosted"||s.glass==="solid")document.documentElement.setAttribute("data-glass",s.glass)}catch(e){}try{var b=navigator.userAgentData&&navigator.userAgentData.brands;if(b&&b.some(function(x){return /Chromium/.test(x.brand)}))document.documentElement.setAttribute("data-refract","on")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

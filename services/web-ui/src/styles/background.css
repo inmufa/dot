@@ -1,0 +1,35 @@
+/* Aurora: the one backdrop behind all glass. Soft palette-derived colour fields with clamped
+   lightness, so text sits on it directly at >= 7:1 (gate: scripts/glass_contrast.py, keep the
+   L/C/hue stops in sync). Low detail on purpose: glass blurs it, it never competes with text. */
+:root {
+  --aurora-1: light-dark(oklch(from var(--accent) 0.94 0.045 h), oklch(from var(--accent) 0.23 0.05 h));
+  --aurora-2: light-dark(oklch(from var(--accent) 0.95 0.04 calc(h + 55)), oklch(from var(--accent) 0.22 0.045 calc(h + 55)));
+  --aurora-3: light-dark(oklch(from var(--accent) 0.93 0.05 calc(h - 50)), oklch(from var(--accent) 0.24 0.05 calc(h - 50)));
+  --aurora-4: light-dark(oklch(from var(--accent) 0.96 0.03 calc(h + 160)), oklch(from var(--accent) 0.21 0.03 calc(h + 160)));
+  /* fine grain kills gradient banding; 3% is felt, not seen */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body { background: var(--bg); }
+body::before, body::after { content: ""; position: fixed; pointer-events: none; z-index: -1; }
+body::before {
+  inset: -25vmax;
+  background:
+    radial-gradient(38vmax 32vmax at 22% 26%, var(--aurora-1), transparent 72%),
+    radial-gradient(42vmax 34vmax at 80% 20%, var(--aurora-2), transparent 72%),
+    radial-gradient(46vmax 38vmax at 68% 82%, var(--aurora-3), transparent 72%),
+    radial-gradient(36vmax 30vmax at 16% 84%, var(--aurora-4), transparent 72%),
+    var(--bg);
+  animation: aurora-drift 90s ease-in-out infinite alternate;
+  will-change: transform;
+}
+body::after { inset: 0; background: var(--grain); opacity: 0.035; mix-blend-mode: overlay; }
+
+@keyframes aurora-drift {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(-4vmax, 3vmax, 0) rotate(6deg) scale(1.06); }
+  100% { transform: translate3d(3vmax, -2vmax, 0) rotate(-4deg) scale(1.02); }
+}
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+/* Solid glass also calms the backdrop. */
+:root[data-glass="solid"] body::before { animation: none; }

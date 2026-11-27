@@ -11,6 +11,7 @@ import { Sidebar } from "@/components/sidebar/Sidebar";
 import { useToast } from "@/components/ui";
 import { playSound } from "@/lib/sound/engine";
 import { AppProvider, useApp } from "@/lib/state/app";
+import { GlassFilter } from "./GlassFilter";
 import { Banner } from "./Banner";
 import { HelpSheet } from "./HelpSheet";
 import { ModelPicker } from "@/components/home/ModelPicker";
@@ -69,6 +70,7 @@ function Shell() {
       data-mode={S.active?.mode ?? "default"}
       style={{ "--canvas-w": `${ui.canvas.width}px`, "--sb-open-w": `${ui.sidebarWidth}px` } as CSSProperties}
     >
+      <GlassFilter />
       <a className="skip" href="#composer">Skip to message box</a>
       <div className="sidebar-wrap" data-open={ui.drawer}>
         <Sidebar />

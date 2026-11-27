@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { Segmented, Select, Sheet, Switch } from "@/components/ui";
-import type { Lang, Settings, Theme } from "@/hooks/useSettings";
+import type { Glass, Lang, Settings, Theme } from "@/hooks/useSettings";
 import { PalettePicker } from "./PalettePicker";
 import { SettingGroup, SettingRow } from "./SettingRow";
 import { BuddySettings } from "./BuddySettings";
@@ -26,6 +26,11 @@ const DENSITY = [
   { value: "roomy", label: "Roomy" },
   { value: "compact", label: "Compact" },
 ] as const;
+const GLASS: { value: Glass; label: string }[] = [
+  { value: "liquid", label: "Liquid" },
+  { value: "frosted", label: "Frosted" },
+  { value: "solid", label: "Solid" },
+];
 const LANGS: { id: Lang; label: string }[] = [
   { id: "en", label: "English" },
   { id: "ru", label: "Русский" },
@@ -47,6 +52,9 @@ export function SettingsSheet({ open, onClose, settings, onChange, backend, conf
         <SettingGroup title="Appearance">
           <SettingRow label="Theme" hint="System follows your OS.">
             <Segmented label="Theme" value={settings.theme} options={THEMES} onChange={(theme) => onChange({ theme })} />
+          </SettingRow>
+          <SettingRow label="Glass" hint="Liquid bends light where the browser can. Solid is easiest to read.">
+            <Segmented label="Glass" value={settings.glass} options={GLASS} onChange={(glass) => onChange({ glass })} />
           </SettingRow>
           <SettingRow label="Density" hint="Compact tightens spacing and text.">
             <Segmented label="Density" value={settings.density} options={[...DENSITY]} onChange={(density) => onChange({ density })} />

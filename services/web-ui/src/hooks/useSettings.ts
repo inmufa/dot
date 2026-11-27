@@ -7,11 +7,14 @@ import { playSound, setSoundsEnabled } from "@/lib/sound/engine";
 export type Theme = "system" | "light" | "dark";
 export type Lang = "en" | "ru" | "uz";
 export type Density = "roomy" | "compact";
+/** Liquid: refracting glass where supported; Frosted: blur only; Solid: opaque surfaces. */
+export type Glass = "liquid" | "frosted" | "solid";
 export interface Settings {
   theme: Theme;
   palette: Palette;
   lang: Lang;
   density: Density;
+  glass: Glass;
   /** Expand the thinking pill while the model streams (default off: collapsed). */
   showThinking: boolean;
   /** Subtle sounds for approval needed and run finished. */
@@ -20,7 +23,7 @@ export interface Settings {
   verbose: boolean;
 }
 const KEY = "dot.settings";
-const DEFAULTS: Settings = { theme: "system", palette: "sage", lang: "en", density: "roomy", showThinking: false, sounds: false, verbose: false };
+const DEFAULTS: Settings = { theme: "system", palette: "sage", lang: "en", density: "roomy", glass: "liquid", showThinking: false, sounds: false, verbose: false };
 
 function read(): Settings {
   try {
@@ -32,6 +35,7 @@ function read(): Settings {
         palette: isPalette(v.palette) ? v.palette : "sage",
         lang: v.lang === "ru" || v.lang === "uz" ? v.lang : "en",
         density: v.density === "compact" ? "compact" : "roomy",
+        glass: v.glass === "frosted" || v.glass === "solid" ? v.glass : "liquid",
         showThinking: v.showThinking === true,
         sounds: v.sounds === true,
         verbose: v.verbose === true,
@@ -51,6 +55,8 @@ function apply(s: Settings): void {
   else el.setAttribute("data-palette", s.palette);
   if (s.density === "compact") el.setAttribute("data-density", "compact");
   else el.removeAttribute("data-density");
+  if (s.glass === "liquid") el.removeAttribute("data-glass");
+  else el.setAttribute("data-glass", s.glass);
   setApiLang(s.lang);
   setSoundsEnabled(s.sounds);
 }

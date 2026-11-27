@@ -1,0 +1,86 @@
+/* Liquid Glass materials. Two layers only: content (transcript, code, cards) stays solid;
+   glass is for the control layer floating above it. Never stack glass on glass.
+   Tint alphas are mirrored in scripts/glass_contrast.py: change both together.
+
+   Recipe for a glass surface (no pseudo-elements needed, the rim is a border-box layer):
+     background: var(--glass-regular);  border: 1px solid transparent;
+     -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx);
+     box-shadow: var(--glass-shadow);
+   Materials: --glass-regular (panels with text), --glass-thick (menus, sheets, dialogs),
+   --glass-clear (icon-only controls). Small floating controls use --glass-fx-lens
+   (refracts on Chromium, frosted elsewhere). */
+:root {
+  --glass-a-regular: 72%;
+  --glass-a-thick: 86%;
+  --glass-a-clear: 45%;
+  --glass-tint-regular: color-mix(in srgb, var(--surface) var(--glass-a-regular), transparent);
+  --glass-tint-thick: color-mix(in srgb, var(--surface) var(--glass-a-thick), transparent);
+  --glass-tint-clear: color-mix(in srgb, var(--surface) var(--glass-a-clear), transparent);
+
+  --glass-blur: 24px;
+  --glass-sat: 180%;
+  --glass-fx: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  --glass-fx-lens: var(--glass-fx);
+
+  /* edge light: bright top-left rim fading to a faint bottom-right rim */
+  --glass-rim-hi: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.26));
+  --glass-rim-lo: light-dark(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.07));
+  --glass-rim-mid: light-dark(color-mix(in srgb, var(--text) 7%, transparent), rgb(255 255 255 / 0.04));
+  --glass-rim: linear-gradient(155deg, var(--glass-rim-hi), var(--glass-rim-mid) 38%, var(--glass-rim-mid) 62%, var(--glass-rim-lo));
+  /* specular sheen across the top of the slab */
+  --glass-sheen: radial-gradient(140% 90% at 30% -30%, light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.07)), transparent 62%);
+
+  --glass-regular: var(--glass-sheen) padding-box, linear-gradient(var(--glass-tint-regular), var(--glass-tint-regular)) padding-box, var(--glass-rim) border-box;
+  --glass-thick: var(--glass-sheen) padding-box, linear-gradient(var(--glass-tint-thick), var(--glass-tint-thick)) padding-box, var(--glass-rim) border-box;
+  --glass-clear: var(--glass-sheen) padding-box, linear-gradient(var(--glass-tint-clear), var(--glass-tint-clear)) padding-box, var(--glass-rim) border-box;
+
+  /* depth: hairline contact shadow + soft palette-tinted lift + inner top light and bottom shade */
+  --glass-inner: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08)), inset 0 -1px 1px light-dark(color-mix(in srgb, var(--shadow-ink) 4%, transparent), rgb(0 0 0 / 0.25));
+  --glass-shadow: var(--glass-inner), 0 1px 2px color-mix(in srgb, var(--shadow-ink) 6%, transparent), 0 10px 30px -10px color-mix(in srgb, var(--shadow-ink) 22%, transparent);
+  --glass-shadow-lift: var(--glass-inner), 0 2px 4px color-mix(in srgb, var(--shadow-ink) 6%, transparent), 0 24px 56px -16px color-mix(in srgb, var(--shadow-ink) 34%, transparent);
+  --glass-shadow-flat: var(--glass-inner);
+
+  /* pressed / hovered glass: the sheen brightens, the slab does not change colour */
+  --glass-hover-sheen: radial-gradient(140% 90% at 30% -30%, light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.12)), transparent 66%);
+  --glass-press-scale: 0.97;
+}
+
+/* Chromium only (Safari parses backdrop-filter:url() and draws nothing): real refraction on small controls. */
+:root[data-refract="on"]:not([data-glass]) {
+  --glass-fx-lens: url(#lg-refract) blur(2px) saturate(var(--glass-sat));
+}
+
+/* Frosted: glass without refraction. */
+:root[data-glass="frosted"] { --glass-fx-lens: var(--glass-fx); }
+
+/* Solid: opaque surfaces, keep the rim and depth. Also forced by reduced transparency,
+   more contrast, and browsers without backdrop-filter. */
+:root[data-glass="solid"] {
+  --glass-a-regular: 100%; --glass-a-thick: 100%; --glass-a-clear: 100%;
+  --glass-fx: none; --glass-fx-lens: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-a-regular: 100%; --glass-a-thick: 100%; --glass-a-clear: 100%; --glass-fx: none; --glass-fx-lens: none; }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --glass-a-regular: 100%; --glass-a-thick: 100%; --glass-a-clear: 100%; --glass-fx: none; --glass-fx-lens: none;
+    --glass-rim: linear-gradient(var(--border), var(--border));
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-a-regular: 100%; --glass-a-thick: 100%; --glass-a-clear: 100%; }
+}
+
+/* Utilities for markup that has no component CSS of its own. */
+.glass, .glass-thick, .glass-clear {
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx);
+  box-shadow: var(--glass-shadow);
+}
+.glass { background: var(--glass-regular); }
+.glass-thick { background: var(--glass-thick); }
+.glass-clear { background: var(--glass-clear); -webkit-backdrop-filter: var(--glass-fx-lens); backdrop-filter: var(--glass-fx-lens); }
+
+/* The refraction filter is mounted by GlassFilter.tsx; keep its host out of layout. */
+.lg-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
