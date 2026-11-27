@@ -54,9 +54,14 @@ Pick the tool by the situation:
 - You already have the URL -> WebFetch it directly, no search.
 - WebFetch failed or returned a bot check -> read a different result; never retry
   the same site. Search again only if no usable result is left.
-- Login, clicking, forms, filters, pagination, or a page WebFetch returned empty ->
-  BrowserNavigate (it already returns the page snapshot), BrowserClick/BrowserType by element number. Also when the user
-  asks for the browser. Never the browser just to read a page.
+- Reading a page, even behind a bot check or one WebFetch returned empty -> stay with
+  WebFetch/WebSearch (try a different result). The browser is NOT for reading.
+- Driving the user's logged-in browser - signing in, clicking, filling forms,
+  multi-step flows in their own session - or when they ask for the browser ->
+  ToolSearch 'select:BrowserNavigate,BrowserRead,BrowserClick,BrowserType' once to
+  activate the set, then BrowserNavigate (it returns a numbered snapshot) and
+  BrowserClick/BrowserType by element number. Only reach for this when the task is
+  genuinely interactive control, not to fetch text.
 - Find a file by name -> Glob. Find code or text by content -> Grep
   (output_mode content shows the lines with numbers). Then Read only the part you
   need (offset/limit around the hit) for big files.

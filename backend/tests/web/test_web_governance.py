@@ -32,9 +32,12 @@ async def test_registration_core_vs_deferred(app: FastAPI):
     core = [d.name for d in reg.core_definitions()]
     assert "WebSearch" in core
     assert "WebFetch" in core
-    # always sent: activating a deferred tool mid-chat re-prefills the whole prompt
+    # browser control is deferred: activated via ToolSearch only when asked for
+    assert not (
+        {"BrowserNavigate", "BrowserRead", "BrowserClick", "BrowserType"} & set(core)
+    )
     assert {"BrowserNavigate", "BrowserRead", "BrowserClick", "BrowserType"} <= set(
-        core
+        reg.deferred_names()
     )
 
 
@@ -46,7 +49,7 @@ async def test_tools_endpoint(authed: AsyncClient, app: FastAPI):
     assert by["WebFetch"]["mutating"] is False
     assert by["WebSearch"]["mutating"] is False
     assert by["Bash"]["mutating"] is True
-    assert by["BrowserClick"]["deferred"] is False
+    assert by["BrowserClick"]["deferred"] is True
     assert by["BrowserClick"]["mutating"] is True
     assert by["BrowserNavigate"]["mutating"] is False
     assert by["BrowserNavigate"]["source"] == "builtin"
@@ -171,7 +174,13 @@ async def test_make_web_tools_order_and_flags(app: FastAPI):
         "WebFetch",
         "ImageSearch",
     ]
-    assert not any(t.definition.deferred for t in tools)
+    assert {t.definition.name for t in tools if t.definition.deferred} == {
+        "BrowserNavigate",
+        "BrowserRead",
+        "BrowserClick",
+        "BrowserType",
+        "BrowserLogin",
+    }
 
 
 async def test_web_clients_are_closed_by_their_closers(app: FastAPI):

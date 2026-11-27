@@ -225,11 +225,9 @@ async def test_unknown_label_and_vault_off_are_errors(authed, app, llm, worker):
 
 async def test_tool_is_core_mutating_and_listed(authed, app: FastAPI):
     by = {t["name"]: t for t in (await authed.get("/v1/tools")).json()}
-    assert by["BrowserLogin"]["deferred"] is False
+    assert by["BrowserLogin"]["deferred"] is True
     assert by["BrowserLogin"]["mutating"] is True
-    assert "BrowserLogin" in {
-        d.name for d in app.state.agent.registry.core_definitions()
-    }
+    assert "BrowserLogin" in app.state.agent.registry.deferred_names()
     desc = by["BrowserLogin"]["description"]
     assert "never see" in desc
 

@@ -54,7 +54,8 @@ def make_login_tool(handle: VaultHandle) -> Tool:
             "password and 2FA code itself and you never see them. Returns only "
             "'logged in' or 'failed: reason'. Then use BrowserRead on the page."
         ),
-        deferred=False,  # always sent: activating mid-chat re-prefills the prompt
+        deferred=True,  # browser control is activated on demand via ToolSearch,
+        # not carried in every prompt (it tempted the model to browse instead of fetch)
         mutating=True,
         needs_approval=True,
         input_schema={

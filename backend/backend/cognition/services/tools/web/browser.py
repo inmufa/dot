@@ -158,7 +158,8 @@ def _tool(  # noqa: PLR0913
     definition = ToolDefinition(
         name=name,
         description=desc,
-        deferred=False,  # always sent: activating mid-chat re-prefills the prompt
+        deferred=True,  # browser control is activated on demand via ToolSearch,
+        # not carried in every prompt (it tempted the model to browse instead of fetch)
         mutating=mutating,
         input_schema={"type": "object", "properties": props, "required": required},
     )
