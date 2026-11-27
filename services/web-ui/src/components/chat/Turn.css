@@ -120,7 +120,11 @@
 
 /* Image gallery in answers */
 .gal { position: relative; display: grid; gap: 1px; margin-inline: 0; border-radius: var(--r-lg, 14px); overflow: hidden; background: var(--border); }
-.gal[data-n="1"] { aspect-ratio: 16 / 10; max-height: 28rem; }
+/* Single image keeps its natural ratio: no forced landscape box, no upscaling a
+   low-res source to full width (that washes it out). */
+.gal[data-n="1"] { aspect-ratio: auto; max-height: none; background: transparent; justify-items: center; }
+.gal[data-n="1"] .gal-open { width: auto; max-width: 100%; height: auto; }
+.gal[data-n="1"] .gal-open img { width: auto; max-width: 100%; height: auto; max-height: 28rem; object-fit: contain; }
 .gal[data-n="2"] { grid-template-columns: 1fr 1fr; aspect-ratio: 2 / 1; }
 .gal[data-n="3"] { grid-template-columns: repeat(3, 1fr); aspect-ratio: 2.4 / 1; }
 .gal[data-n="many"] { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; aspect-ratio: 3 / 2; max-height: 30rem; }
@@ -133,8 +137,10 @@
 .gal-acts { position: absolute; top: var(--s-2); right: var(--s-2); display: flex; gap: var(--s-1); opacity: 0; transition: opacity var(--dur-fast) linear; }
 .gal-tile:hover .gal-acts, .gal-tile:focus-within .gal-acts { opacity: 1; }
 @media (hover: none) { .gal-acts { opacity: 1; } }
-.gal-act { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: var(--r-full); background: rgb(0 0 0 / 0.55); color: #fff; cursor: pointer; }
-@media (hover: hover) and (pointer: fine) { .gal-act:hover { background: rgb(0 0 0 / 0.75); } }
+/* Opaque, blurred pill so the control reads the same over any part of the image
+   (a translucent fill tints to whatever is behind it - e.g. green foliage). */
+.gal-act { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: var(--r-full); background: rgb(24 24 24 / 0.82); backdrop-filter: blur(6px); color: #fff; text-decoration: none; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .gal-act:hover { background: rgb(24 24 24 / 0.95); } }
 .gal-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .gal-count { position: absolute; left: var(--s-2); bottom: var(--s-2); display: inline-flex; align-items: center; gap: 0.35em; padding: 0.2em 0.6em; border-radius: var(--r-full); background: rgb(0 0 0 / 0.6); color: #fff; font-size: var(--fs-xs); pointer-events: none; }
 .gal-fail { display: grid; place-content: center; gap: var(--s-1); padding: var(--s-3); text-align: center; color: var(--text-muted); font-size: var(--fs-sm); }
