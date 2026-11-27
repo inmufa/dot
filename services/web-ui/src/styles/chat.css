@@ -91,3 +91,14 @@
 @keyframes live-swap { from { opacity: 0; transform: translateY(0.3rem); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .live-text { animation: none; } }
 .live-steps { margin-top: var(--s-3); }
+
+/* Compaction marker: a quiet one-line toggle, expands to the formatted summary. */
+.cmp { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-left: var(--body-x); }
+.cmp-btn { display: inline-flex; align-items: center; gap: var(--s-1); padding: 0; border: 0; background: transparent; color: var(--text-faint); text-align: left; cursor: pointer; }
+.cmp-btn .chev { flex: none; transition: transform var(--dur-fast) var(--ease-out); }
+.cmp-btn[aria-expanded="true"] .chev { transform: rotate(90deg); }
+@media (hover: hover) and (pointer: fine) { .cmp-btn:hover { color: var(--text-muted); } }
+.cmp-body { flex-basis: 100%; white-space: normal; max-height: min(22rem, 42dvh); overflow: auto; margin-top: var(--s-2); padding: var(--s-3) var(--s-4); border-radius: var(--r-ctl); background: var(--fill-soft); box-shadow: inset 2px 0 0 var(--rail); }
+.cmp-body .prose { font-size: var(--fs-md); line-height: var(--lh-ui); color: var(--text-muted); }
+.cmp-body .prose > * + * { margin-top: var(--s-3); }
+.cmp-body .prose strong { color: var(--text); font-weight: 600; }

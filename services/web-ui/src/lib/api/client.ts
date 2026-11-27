@@ -96,7 +96,7 @@ export const api = {
     if (!first) throw new DotApiError(describeError(500, null));
     return first;
   },
-  messages: (id: string) => request<WireMessage[]>(`/v1/sessions/${enc(id)}/messages`),
+  messages: (id: string) => request<WireMessage[]>(`/v1/sessions/${enc(id)}/messages?include_compacted=1`),
   setMode: (id: string, mode: PermissionMode) => request<SessionInfo>(`/v1/sessions/${enc(id)}/mode`, post({ mode })),
   stop: (id: string) => request<{ ok: boolean; stopped: boolean }>(`/v1/sessions/${enc(id)}/stop`, { method: "POST" }),
   resolve: (approvalId: string, decision: "allow" | "always" | "reject", note?: string) =>

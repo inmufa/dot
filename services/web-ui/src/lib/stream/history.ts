@@ -7,6 +7,7 @@ export interface WireMessage {
   tool_calls?: Record<string, unknown>[] | null;
   tool_call_id?: string | null;
   rewound?: boolean;
+  compacted?: boolean;
   tainted?: boolean;
   meta?: Record<string, unknown> | null;
   created_at?: string;

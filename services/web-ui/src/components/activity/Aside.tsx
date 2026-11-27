@@ -8,8 +8,10 @@ import { Markdown } from "@/components/chat/Markdown";
 /** Compaction as one mono log line: "context compacted 12.1k to 4.3k". */
 export function CompactionLine({ c }: { c: Extract<Item, { kind: "compaction" }> }) {
   const [open, setOpen] = useState(false);
-  // strip the internal <conversation-summary> prompt wrapper
-  const summary = c.summary?.replace(/<\/?conversation-summary>/gi, "").trim();
+  // keep only the human summary; drop the <system-reminder> state-restore dump
+  const raw = c.summary ?? "";
+  const m = raw.match(/<conversation-summary>([\s\S]*?)<\/conversation-summary>/i);
+  const summary = (m ? m[1] : raw.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/gi, "")).trim();
   return (
     <div className="cmp rec" role="separator" aria-label="Context compacted">
       {summary ? (
