@@ -11,7 +11,7 @@ export function CompactionLine({ c }: { c: Extract<Item, { kind: "compaction" }>
   // keep only the human summary; drop the <system-reminder> state-restore dump
   const raw = c.summary ?? "";
   const m = raw.match(/<conversation-summary>([\s\S]*?)<\/conversation-summary>/i);
-  const summary = (m ? m[1] : raw.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/gi, "")).trim();
+  const summary = (m?.[1] ?? raw.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/gi, "")).trim();
   return (
     <div className="cmp rec" role="separator" aria-label="Context compacted">
       {summary ? (
