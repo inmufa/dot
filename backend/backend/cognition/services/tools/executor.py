@@ -38,8 +38,9 @@ def neutralize(text: str) -> str:
 
 
 def default_registry(skills: SkillRegistry | None = None) -> ToolRegistry:
-    extra = [make_skill_tool(skills)] if skills else []
-    registry = ToolRegistry([*FS_TOOLS, *SHELL_TOOLS, *extra, *AGENT_TOOLS])
+    registry = ToolRegistry([*FS_TOOLS, *SHELL_TOOLS, *AGENT_TOOLS])
+    if skills:
+        registry.add(make_skill_tool(skills, registry))
     registry.add(make_tool_search(registry))
     return registry
 

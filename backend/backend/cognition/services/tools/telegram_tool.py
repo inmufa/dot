@@ -1,6 +1,6 @@
 """Telegram: read and send through the user's own accounts (telethon session files).
 
-Deferred (ToolSearch "telegram"); off unless settings.telegram_dir points at a
+Always sent (not deferred); off unless settings.telegram_dir points at a
 mounted telethon project (tg.py + .env + session*.session). One client per call,
 short-lived: the session files are sqlite-backed and only one process may hold
 one at a time, including the user's own host scripts, so calls are kept brief
@@ -270,7 +270,7 @@ def make_telegram_tools(telegram_dir: Path) -> list[Tool]:
         ToolDefinition(
             name="Telegram",
             mutating=False,
-            deferred=True,
+            deferred=False,  # always sent: activating mid-chat re-prefills the prompt
             description=(
                 "Read the user's own Telegram: whoami, dialogs (recent chats), or "
                 "messages (a chat's history). 'peer' = 'me' for Saved Messages, a numeric "
@@ -306,7 +306,7 @@ def make_telegram_tools(telegram_dir: Path) -> list[Tool]:
         ToolDefinition(
             name="TelegramSend",
             mutating=True,
-            deferred=True,
+            deferred=False,  # always sent: activating mid-chat re-prefills the prompt
             description=(
                 "Send a Telegram message as the user, from 'main' (default) or "
                 "'second'. 'peer' = 'me' for Saved Messages, a numeric id, @username "

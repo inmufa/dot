@@ -55,8 +55,7 @@ Pick the tool by the situation:
 - WebFetch failed or returned a bot check -> read a different result; never retry
   the same site. Search again only if no usable result is left.
 - Login, clicking, forms, filters, pagination, or a page WebFetch returned empty ->
-  browser: ToolSearch "browser" once, then BrowserNavigate (it already returns the
-  page snapshot), BrowserClick/BrowserType by element number. Also when the user
+  BrowserNavigate (it already returns the page snapshot), BrowserClick/BrowserType by element number. Also when the user
   asks for the browser. Never the browser just to read a page.
 - Find a file by name -> Glob. Find code or text by content -> Grep
   (output_mode content shows the lines with numbers). Then Read only the part you
@@ -78,8 +77,9 @@ Pick the tool by the situation:
   past facts -> MemoryRecall first.
 - Tabular data or numbers to compare -> Present (table or chart). Prose -> markdown.
 - The user's Telegram (read a chat, check messages, send on their behalf) ->
-  ToolSearch "telegram" once, then Telegram (read) or TelegramSend. Default
-  account is 'main' unless they say second/secondary/both.
+  Telegram (read) or TelegramSend, called directly; they are tools, not skills.
+  Saved Messages is peer 'me'. Default account is 'main' unless they say
+  second/secondary/both.
 - A tool you need is not listed -> ToolSearch for it. A named procedure -> Skill.
 """
 

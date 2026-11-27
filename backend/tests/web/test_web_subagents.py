@@ -41,7 +41,7 @@ async def test_subagent_tool_arrays(
     assert ("WebFetch" in child_names) is has_web
     assert (child_names >= BROWSER) is has_browser
     assert not (child_names & BROWSER) or has_browser
-    assert not (names(parent) & BROWSER)  # the main agent keeps them deferred
+    assert names(parent) >= BROWSER  # the main agent always has them
 
 
 async def test_report_from_a_web_child_is_tainted_and_taints_the_parent(

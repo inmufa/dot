@@ -16,13 +16,31 @@ def _err(text: str) -> ToolResult:
     return ToolResult(call_id="", output=text, is_error=True)
 
 
-def make_skill_tool(skills: SkillRegistry) -> Tool:
+def _as_tool(registry: Any, name: str) -> str | None:
+    """Error text when a 'skill' name is really a tool (any case)."""
+    if registry is None:
+        return None
+    hit = next(
+        (d for d in registry.definitions() if d.name.lower() == name.lower()), None
+    )
+    if hit is None:
+        return None
+    if hit.deferred:
+        return (
+            f"'{hit.name}' is a tool, not a skill. Call ToolSearch with "
+            f"'select:{hit.name}', then call {hit.name}."
+        )
+    return f"'{hit.name}' is a tool, not a skill. Call {hit.name} directly."
+
+
+def make_skill_tool(skills: SkillRegistry, registry: Any = None) -> Tool:
     async def run(_ctx: ToolContext, a: dict[str, Any]) -> ToolResult:
         name = str(a["name"]).lstrip("/")
         skill = skills.get(name)
         if skill is None:
             return _err(
-                f"Unknown skill '{name}'. If that was meant to be a tool name, "
+                _as_tool(registry, name)
+                or f"Unknown skill '{name}'. If that was meant to be a tool name, "
                 "use ToolSearch to activate it instead."
             )
         if not skill.available:

@@ -164,3 +164,11 @@ async def test_skill_tool_over_the_wire(
     assert "# Skill: loop" in out["output"]
     assert "Arguments: 5s check" in out["output"]
     assert json.dumps(ev)  # stream stays valid
+
+
+async def test_skill_tool_points_tool_names_at_the_tool(reg: SkillRegistry):
+    tool = default_registry(reg).get("Skill")
+    ctx = ToolContext(session_id="s", sandbox=None, workspace="/w")  # type: ignore[arg-type]
+    r = await tool.run(ctx, {"name": "bash"})
+    assert r.is_error
+    assert "'Bash' is a tool, not a skill. Call Bash directly." in r.output

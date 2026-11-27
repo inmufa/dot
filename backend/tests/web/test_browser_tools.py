@@ -69,7 +69,7 @@ def tools(calls, fail=None):
 def test_flags_and_schema_size():
     t = tools([])
     assert set(t) == {"BrowserNavigate", "BrowserRead", "BrowserClick", "BrowserType"}
-    assert all(x.definition.deferred for x in t.values())
+    assert not any(x.definition.deferred for x in t.values())
     mutating = {n for n, x in t.items() if x.definition.mutating}
     assert mutating == {"BrowserClick", "BrowserType"}
 

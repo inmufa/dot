@@ -158,7 +158,7 @@ def _tool(  # noqa: PLR0913
     definition = ToolDefinition(
         name=name,
         description=desc,
-        deferred=True,
+        deferred=False,  # always sent: activating mid-chat re-prefills the prompt
         mutating=mutating,
         input_schema={"type": "object", "properties": props, "required": required},
     )
