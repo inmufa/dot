@@ -12,7 +12,12 @@ from typing import Any, Literal
 
 from dot_contracts.tools import ToolDefinition, ToolResult
 from telethon import TelegramClient
-from telethon.errors import AuthKeyError
+from telethon.errors import (
+    AuthKeyError,
+    ChatAdminRequiredError,
+    ChatWriteForbiddenError,
+    RPCError,
+)
 
 from backend.cognition.services.tools.registry import Tool, ToolContext
 
@@ -24,6 +29,7 @@ _SESSIONS: dict[Account, tuple[str, str, str]] = {
 MAX_LIST = 50
 MAX_TEXT = 4000
 MAX_PREVIEW = 140
+_SELF_ALIASES = {"me", "self", "saved", "saved messages", "savedmessages", "@me"}
 
 
 class TelegramUnavailableError(Exception):
@@ -82,8 +88,22 @@ def _accounts(a: dict[str, Any]) -> list[Account]:
     return [acc]  # type: ignore[list-item]
 
 
+def _kind(d: Any) -> str:
+    ent = d.entity
+    if getattr(ent, "is_self", False):
+        return "saved messages, peer 'me'"
+    if d.is_channel and getattr(ent, "broadcast", False):
+        can_post = getattr(ent, "creator", False) or getattr(ent, "admin_rights", None)
+        return "channel" if can_post else "channel, read-only"
+    if d.is_group:
+        return "group"
+    return "bot" if getattr(ent, "bot", False) else "user"
+
+
 def _peer_label(d: Any) -> str:
     ent = d.entity
+    if getattr(ent, "is_self", False):
+        return f"- Saved Messages [id {ent.id}] ({_kind(d)})"
     name = (
         getattr(ent, "title", None)
         or " ".join(
@@ -93,9 +113,9 @@ def _peer_label(d: Any) -> str:
         )
         or "(no name)"
     )
-    uname = f"@{ent.username}" if getattr(ent, "username", None) else ""
+    uname = f" @{ent.username}" if getattr(ent, "username", None) else ""
     unread = f", {d.unread_count} unread" if d.unread_count else ""
-    return f"- {name} {uname} [id {ent.id}]{unread}"
+    return f"- {name}{uname} [id {ent.id}] ({_kind(d)}{unread})"
 
 
 async def _dialogs(client: Any, limit: int) -> str:
@@ -104,7 +124,7 @@ async def _dialogs(client: Any, limit: int) -> str:
 
 
 async def _messages(client: Any, peer: str, limit: int) -> str:
-    entity = await client.get_entity(_resolve_peer(peer))
+    entity = await _resolve_peer(client, peer)
     out = []
     async for m in client.iter_messages(entity, limit=limit):
         who = (
@@ -124,11 +144,47 @@ async def _messages(client: Any, peer: str, limit: int) -> str:
     return "\n".join(out) if out else "(no messages)"
 
 
-def _resolve_peer(peer: str) -> str | int:
+async def _resolve_peer(client: Any, peer: str) -> Any:
+    """'me'/'saved' -> Saved Messages, numeric id, @username, else a chat name."""
     p = peer.strip()
+    if p.lower() in _SELF_ALIASES:
+        return await client.get_me(input_peer=True)
     if p.lstrip("-").isdigit():
-        return int(p)
-    return p if p.startswith("@") else f"@{p}"
+        return await client.get_entity(int(p))
+    if p.startswith("@"):
+        return await client.get_entity(p)
+    want = p.casefold()
+    exact, partial = [], []
+    async for d in client.iter_dialogs(limit=200):
+        title = (d.name or "").casefold()
+        if title == want:
+            exact.append(d)
+        elif want in title:
+            partial.append(d)
+    hits = exact or partial
+    if len(hits) == 1:
+        return hits[0].entity
+    if len(hits) > 1:
+        names = ", ".join(f"{d.name} [id {d.entity.id}]" for d in hits[:5])
+        msg = f"'{p}' matches several chats: {names}. Use the id."
+        raise TelegramUnavailableError(msg)
+    try:
+        return await client.get_entity(f"@{p}")
+    except ValueError as exc:
+        msg = (
+            f"No chat named '{p}'. Use 'me' for Saved Messages, or an id/@username "
+            "from the dialogs list."
+        )
+        raise TelegramUnavailableError(msg) from exc
+
+
+def _rpc_message(exc: RPCError) -> str:
+    if isinstance(exc, ChatAdminRequiredError | ChatWriteForbiddenError):
+        return (
+            "you can't post in that chat (a channel or group you don't admin). "
+            "Do not retry; tell the user."
+        )
+    return f"{exc.__class__.__name__}: {exc}"
 
 
 async def run_telegram(
@@ -162,6 +218,10 @@ async def run_telegram(
             sections.append(f"[{acc}]\n{body}" if len(accounts) > 1 else body)
     except TelegramUnavailableError as exc:
         return ToolResult(call_id="", output=f"Telegram: {exc}", is_error=True)
+    except RPCError as exc:
+        return ToolResult(
+            call_id="", output=f"Telegram: {_rpc_message(exc)}", is_error=True
+        )
     return ToolResult(call_id="", output="\n\n".join(sections))
 
 
@@ -181,12 +241,16 @@ async def run_telegram_send(
             )
         client = await _client(telegram_dir, accounts[0])
         try:
-            entity = await client.get_entity(_resolve_peer(str(peer)))
+            entity = await _resolve_peer(client, str(peer))
             msg = await client.send_message(entity, str(text)[:MAX_TEXT])
         finally:
             await client.disconnect()
     except TelegramUnavailableError as exc:
         return ToolResult(call_id="", output=f"Telegram: {exc}", is_error=True)
+    except RPCError as exc:
+        return ToolResult(
+            call_id="", output=f"Telegram: {_rpc_message(exc)}", is_error=True
+        )
     return ToolResult(call_id="", output=f"Sent to {peer} (message id {msg.id}).")
 
 
@@ -209,7 +273,8 @@ def make_telegram_tools(telegram_dir: Path) -> list[Tool]:
             deferred=True,
             description=(
                 "Read the user's own Telegram: whoami, dialogs (recent chats), or "
-                "messages (a chat's history, 'peer' = @username or numeric id). "
+                "messages (a chat's history). 'peer' = 'me' for Saved Messages, a numeric "
+                "id, @username, or the exact chat name from dialogs. "
                 "Two accounts: 'main' (default) and 'second'; 'account':'both' runs "
                 "whoami/dialogs on each and labels the results. Use TelegramSend to "
                 "send. Read-only by default per the user's own rule: do not send or "
@@ -225,7 +290,7 @@ def make_telegram_tools(telegram_dir: Path) -> list[Tool]:
                     "account": account_prop,
                     "peer": {
                         "type": "string",
-                        "description": "for 'messages': @username or chat id",
+                        "description": "'me' (Saved Messages), id, @username or chat name",
                     },
                     "limit": {
                         "type": "integer",
@@ -244,14 +309,18 @@ def make_telegram_tools(telegram_dir: Path) -> list[Tool]:
             deferred=True,
             description=(
                 "Send a Telegram message as the user, from 'main' (default) or "
-                "'second'. 'peer' = @username or numeric chat id. Only when the "
-                "user actually asked for a message to be sent."
+                "'second'. 'peer' = 'me' for Saved Messages, a numeric id, @username "
+                "or the exact chat name. Only when the user asked for a message to "
+                "be sent, and only to the chat they named: never guess a recipient."
             ),
             input_schema={
                 "type": "object",
                 "properties": {
                     "account": {"type": "string", "enum": ["main", "second"]},
-                    "peer": {"type": "string"},
+                    "peer": {
+                        "type": "string",
+                        "description": "'me' (Saved Messages), id, @username or chat name",
+                    },
                     "text": {"type": "string"},
                 },
                 "required": ["peer", "text"],
