@@ -27,7 +27,9 @@ const DATA_IMG = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/i;
 
 /** Accepts http(s), data:image (png/jpeg/gif/webp) and workspace paths; rejects every other scheme. */
 export function safeImageSrc(raw: string): string | null {
-  const src = raw.trim().replace(/^<(.*)>$/, "$1");
+  // Strip <...> autolink wrapping and unescape a backslashed \> (models emit
+  // CDN resize URLs like .../resize/224x224^\>/... inside <...>).
+  const src = raw.trim().replace(/^<(.*)>$/, "$1").replace(/\\>/g, ">");
   if (!src || Array.from(src).some((c) => c.charCodeAt(0) < 32)) return null;
   if (/^https?:\/\/[^\s/]+/i.test(src)) return src;
   if (DATA_IMG.test(src)) return src;
@@ -35,7 +37,9 @@ export function safeImageSrc(raw: string): string | null {
   return src;
 }
 
-const IMG = /^!\[([^\]\n]*)\]\(\s*(<[^>\n]+>|[^)\s]+)(?:\s+"[^"]*")?\s*\)/;
+// The angle-bracket branch reads to the last `>` before `)` so URLs with an
+// internal `>` (CDN resize templates) are not truncated.
+const IMG = /^!\[([^\]\n]*)\]\(\s*(<[^\n)]*>|[^)\s]+)(?:\s+"[^"]*")?\s*\)/;
 // Image syntax cut off by the end of the text (still streaming): hide it instead of flashing raw markup.
 const IMG_PARTIAL = /^!(\[[^\]\n]*(\](\([^)\n]*)?)?)?$/;
 

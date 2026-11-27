@@ -11,6 +11,9 @@ import { duration, ToolStep } from "./Steps";
 import { Thinking } from "./Thinking";
 import "./ActivityBlock.css";
 
+// Read-only lookups whose failures are noise, not signal: hide them from the step list.
+const HIDE_ON_FAIL = new Set(["WebFetch", "WebSearch", "ImageSearch"]);
+
 /** Collapsible group of a turn's tool steps, always on the log rail. */
 export function ActivityBlock({ group, i = 0, time }: { group: ActivityGroup; i?: number; time?: React.ReactNode }) {
   const { settings } = useApp();
@@ -46,6 +49,7 @@ export function ActivityItems({ items }: { items: Item[] }) {
       {items.map((it) => {
         switch (it.kind) {
           case "tool":
+            if (it.status === "error" && HIDE_ON_FAIL.has(it.name)) return null;
             return <ToolStep key={it.id} tool={it} i={Math.min(n, 6)} n={++n} />;
           case "subagent":
             return (
