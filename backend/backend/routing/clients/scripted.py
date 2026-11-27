@@ -56,6 +56,7 @@ class ScriptedLLM:
         self.scripts = list(scripts)
         self.completions = list(completions or [])  # replies for complete()
         self.complete_requests: list[list[dict[str, Any]]] = []
+        self.complete_thinking: list[bool] = []
         # True: report prompt_tokens from the request size, like a real server.
         self.realistic_usage = False
         self.requests: list[dict[str, Any]] = []
@@ -92,6 +93,7 @@ class ScriptedLLM:
         thinking: bool = True,
     ) -> str:
         self.complete_requests.append(messages)
+        self.complete_thinking.append(thinking)
         if self.completions:
             return self.completions.pop(0)
         return "Summary: (scripted)"

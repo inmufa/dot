@@ -135,6 +135,7 @@ async def summarize(
             {"role": "user", "content": render(rows, tainted=False)},
         ],
         max_tokens=700,
+        thinking=False,  # reasoning would spend the whole budget and leave no summary
     )
     untrusted = None
     if has_untrusted(rows):
@@ -144,6 +145,7 @@ async def summarize(
                 {"role": "user", "content": render(rows, tainted=True)},
             ],
             max_tokens=300,
+            thinking=False,
         )
         untrusted = strip_control_tags(_clip(untrusted.strip(), _UNTRUSTED_MAX))
         untrusted = untrusted or "(no content)"

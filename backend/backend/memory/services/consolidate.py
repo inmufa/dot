@@ -100,6 +100,7 @@ async def consolidate(service: MemoryService, llm: LLMClient) -> Report:
                 {"role": "user", "content": listing},
             ],
             max_tokens=1500,
+            thinking=False,  # reasoning can eat the budget and return nothing
         )
     except DomainException:
         logger.warning("memory consolidation skipped: model unavailable")

@@ -143,7 +143,7 @@ async def test_consolidation_ignores_garbage_and_llm_failure(mem: MemoryService)
     assert len(await mem.list_facts()) == 2
 
     class Down(ScriptedLLM):
-        async def complete(self, messages, max_tokens=1024):
+        async def complete(self, messages, max_tokens=1024, *, thinking=True):
             raise DomainException(4000)
 
     assert (await consolidate(mem, Down([]))).merged_groups == 0
