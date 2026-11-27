@@ -1,8 +1,6 @@
 /* Home on the log rail, all left-anchored at --col-left. */
 .main[data-home="true"] .dock { transform: translateY(calc(-1 * (0.54 * (100dvh - 3.25rem) - var(--dock-h, 9rem) - var(--s-3)))); }
-.main[data-home="true"] .dock::before { opacity: 0; }
 .dock { transition: transform var(--t-sheet); }
-.dock::before { transition: opacity var(--dur-base); }
 
 .home { --home-x: var(--col-left); position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
 .home-top { position: absolute; left: var(--home-x); right: var(--gutter); bottom: calc(54% + 1rem); display: grid; justify-items: start; gap: var(--s-2); max-width: var(--col-w); }
@@ -12,11 +10,20 @@
 .home-title { white-space: nowrap; max-width: none; }
 @container main (max-width: 46rem) { .home-title { white-space: normal; max-width: min(100%, 48ch); } }
 
-.model-line { display: inline-flex; align-items: center; gap: var(--s-2); margin: 0 0 0 calc(-1 * var(--s-2)); min-height: 2rem; padding: 0 var(--s-2); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-faint); transition: background-color var(--t-color), color var(--t-color); }
+/* model chip: a small text capsule of regular glass with the lens */
+.model-line {
+  display: inline-flex; align-items: center; gap: var(--s-2); margin: 0; min-height: 2rem; padding: 0 var(--s-3);
+  border: 1px solid transparent; border-radius: var(--r-full); background: var(--glass-regular);
+  -webkit-backdrop-filter: var(--glass-fx-lens); backdrop-filter: var(--glass-fx-lens); box-shadow: var(--glass-shadow);
+  color: var(--text-muted); transition: color var(--t-color), transform var(--t-snap);
+}
+.model-line.rec { color: var(--text-muted); }
 .model-btn { cursor: pointer; }
+.model-btn:focus-visible { box-shadow: var(--glass-shadow), var(--focus); }
 .model-name ~ span::before { content: "\00b7"; margin-right: var(--s-2); }
-.model-btn:hover { color: var(--text-muted); background: var(--fill-hover); }
-.model-btn[aria-expanded="true"] { background: var(--fill-active); color: var(--text); }
+.model-btn:active { transform: scale(var(--glass-press-scale)); }
+.model-btn[aria-expanded="true"] { background: var(--glass-hover-sheen) padding-box, linear-gradient(var(--fill-active), var(--fill-active)) padding-box, linear-gradient(var(--glass-tint-regular), var(--glass-tint-regular)) padding-box, var(--glass-rim) border-box; color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .model-btn:hover { color: var(--text); background: var(--glass-hover-sheen) padding-box, linear-gradient(var(--glass-tint-regular), var(--glass-tint-regular)) padding-box, var(--glass-rim) border-box; } }
 .model-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .model-status { color: var(--warning); }
 .model-led { width: var(--dot-s); height: var(--dot-s); border-radius: 50%; flex: none; background: var(--success); }
@@ -30,9 +37,9 @@
 .model-stats dd { margin: 0; text-align: right; }
 
 .home-recent { width: 100%; }
-.home-recent h2 { margin: 0; padding: 0 var(--s-2) var(--s-1); color: var(--text-faint); font-weight: 400; }
+.home-recent h2 { margin: 0; padding: 0 var(--s-2) var(--s-1); color: var(--text-muted); font-weight: 400; }
 .home-recent ul { margin: 0; padding: 0; list-style: none; }
-.home-empty { margin: 0; padding: 0 var(--s-2); color: var(--text-faint); }
+.home-empty { margin: 0; padding: 0 var(--s-2); color: var(--text-muted); }
 .home-recent .lr { min-height: 2.25rem; }
 .home-recent .lr-lead { display: none; }
 .home-recent .lr-hit { color: var(--text-muted); }
@@ -40,7 +47,6 @@
 /* Phones and short windows: composer stays at the bottom, greeting fills the space above, left-aligned */
 @media (max-width: 40rem), (max-height: 40rem) {
   .main[data-home="true"] .dock { transform: none; }
-  .main[data-home="true"] .dock::before { opacity: 1; }
   .home { --home-x: var(--gutter); }
   .home-top { bottom: calc(var(--dock-h, 9rem) + var(--s-6)); }
   .home-below { display: none; }
@@ -49,6 +55,8 @@
 @media (prefers-reduced-motion: reduce) {
   .home-top .dot { animation: none; }
   .dock { transition: none; }
+  .model-line { transition: color var(--t-color); }
+  .model-btn:active { transform: none; }
 }
 
 /* the dot is the caret: it sits right after the last letter; once it has glided away it keeps its place (left-anchored text, no shift) */

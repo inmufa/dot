@@ -1,15 +1,23 @@
-/* Composer: a ruled slot on the log column. The prompt dot sits on the rail; one slim control row inside. */
-.composer { position: relative; min-width: 0; padding-left: var(--body-x); background: var(--bg); box-shadow: 0 -0.25rem 0 0 var(--bg), 0 var(--s-3) 0 0 var(--bg); }
+/* Composer: a floating glass capsule over the log column; the transcript fades out beneath it. One slim control row inside, flat fills only. */
+.composer { position: relative; min-width: 0; padding-left: var(--body-x); }
 .composer-body { position: relative; min-width: 0; }
-.composer-card { position: relative; display: grid; gap: var(--s-1); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border-radius: var(--r-composer); background: var(--surface); box-shadow: var(--ring); }
-.composer-card::after { content: ""; position: absolute; left: var(--r-composer); right: var(--r-composer); bottom: 0; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-sheet) var(--ease-out); pointer-events: none; }
-.composer-card:focus-within::after { transform: none; }
-.composer[data-blocked="true"] .composer-card { background: var(--bg); }
+.composer-card {
+  position: relative; display: grid; gap: var(--s-1); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+  border: 1px solid transparent; border-radius: var(--r-composer); background: var(--glass-regular);
+  -webkit-backdrop-filter: var(--glass-fx-lens); backdrop-filter: var(--glass-fx-lens); box-shadow: var(--glass-shadow-lift);
+  transition: box-shadow var(--dur-base) var(--ease-out);
+}
+/* focus: the sheen brightens and a neutral hairline firms the rim; no coloured glow */
+.composer-card:focus-within {
+  background: var(--glass-hover-sheen) padding-box, linear-gradient(var(--glass-tint-regular), var(--glass-tint-regular)) padding-box, var(--glass-rim) border-box;
+  box-shadow: var(--glass-shadow-lift), 0 0 0 1px var(--hairline);
+}
+.composer[data-blocked="true"] .composer-card { background: var(--glass-sheen) padding-box, linear-gradient(var(--fill-soft), var(--fill-soft)) padding-box, linear-gradient(var(--glass-tint-regular), var(--glass-tint-regular)) padding-box, var(--glass-rim) border-box; }
 .composer-field { position: relative; display: block; min-width: 0; padding-right: var(--s-2); }
 .ta { position: relative; min-width: 0; }
 .ta textarea, .ta-mirror { display: block; width: 100%; margin: 0; padding: 0.5rem 0; border: 0; font: inherit; font-size: var(--fs-prose); line-height: 1.5; letter-spacing: normal; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ta textarea { position: relative; resize: none; background: transparent; max-height: 40vh; outline: none; box-shadow: none; scrollbar-width: none; min-height: 2.5rem; }
-.ta textarea::placeholder { color: var(--text-faint); opacity: 1; }
+.ta textarea::placeholder { color: var(--text-muted); opacity: 1; }
 .ta textarea:disabled { cursor: not-allowed; }
 .ta-mirror { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--text); }
 .ta[data-hot="true"] textarea { color: transparent; caret-color: var(--text); }
@@ -24,9 +32,9 @@
 .ctl-plus.btn svg { transition: transform var(--t-snap); }
 .ctl-plus[data-open="true"] { background: var(--fill-active); color: var(--text); }
 .ctl-plus[data-open="true"] svg { transform: rotate(45deg); }
-.ctl .btn-icon { color: var(--text-faint); }
+.ctl .btn-icon { color: var(--text-muted); }
 .ctl .btn-icon:hover, .ctl .btn-icon[data-open="true"] { color: var(--text); }
-.ctl-chip { --chip-c: var(--text-faint); min-height: var(--hit-sm); padding: 0 var(--s-2); flex: none; }
+.ctl-chip { --chip-c: var(--text-muted); min-height: var(--hit-sm); padding: 0 var(--s-2); flex: none; }
 .ctl-chip[aria-disabled="true"], .ctl .btn-icon[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .ctl-lbl { white-space: nowrap; }
 .ctl-think[data-ultra="true"] { font-weight: 600; }
@@ -49,7 +57,7 @@
 @media (hover: hover) and (pointer: fine) { .send:hover:not([aria-disabled="true"]) { transform: scale(1.05); } .send:active:not([aria-disabled="true"]) { transform: scale(0.94); } }
 @media (max-width: 30rem) { .send, .ctl .btn-icon { width: var(--hit-sm); min-height: var(--hit-sm); } .send { height: var(--hit-sm); } }
 @media (max-width: 30rem) and (pointer: coarse) { .send, .ctl .btn-icon { width: var(--hit-touch); min-height: var(--hit-touch); } .send { height: var(--hit-touch); } }
-@media (prefers-reduced-motion: reduce) { .send > svg, .ctl-plus.btn svg, .send::before, .send::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .send > svg, .ctl-plus.btn svg, .send::before, .send::after, .composer-card { transition: none; } }
 
 /* drag-over: dashed frame */
 .drop-veil { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; pointer-events: none; background: color-mix(in srgb, var(--bg) 85%, transparent); animation: fade-in var(--dur-base) both; }

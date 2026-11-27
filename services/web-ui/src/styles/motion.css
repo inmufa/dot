@@ -27,6 +27,10 @@
   --t-sheet: var(--spring-sheet-dur) var(--spring-sheet);
   --t-color: var(--dur-fast) var(--ease-out);
   --t-move: var(--dur-sheet) var(--ease-in-out);
+  /* glass overlays: grow from the anchor out of a short blur; sheets and dialogs ride the sheet spring */
+  --t-glass: var(--spring-soft-dur) var(--spring-soft);
+  --t-glass-out: var(--dur-exit) var(--ease-in);
+  --glass-in-blur: 6px;
 }
 
 /* Keyframes. Entrances are one-shot, exits faster. Nothing here animates layout. */
@@ -37,6 +41,9 @@
 @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes item-in { from { opacity: 0; transform: translateY(4px); } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes glass-in { from { opacity: 0; transform: scale(0.96); filter: blur(var(--glass-in-blur)); } }
+@keyframes glass-out { to { opacity: 0; transform: scale(0.97); filter: blur(4px); } }
+@keyframes glass-rise-in { from { opacity: 0; transform: translateY(10px) scale(0.96); filter: blur(var(--glass-in-blur)); } }
 @keyframes chunk-in { from { opacity: 0.35; } }
 @keyframes think-dot { 0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
 @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
@@ -46,8 +53,12 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Helpers. Origin comes from data-origin ("top-left" ...) or --origin. data-state="closed" plays the exit (unmount after --dur-exit). */
-.anim-pop { transform-origin: var(--origin, top left); animation: pop-in var(--dur-base) var(--ease-out) both; }
-.anim-pop[data-state="closed"] { animation: pop-out var(--dur-exit) var(--ease-in) both; pointer-events: none; }
+.anim-pop, .anim-glass { transform-origin: var(--origin, top left); animation: glass-in var(--t-glass) both; }
+.anim-pop[data-state="closed"], .anim-glass[data-state="closed"] { animation: glass-out var(--t-glass-out) both; pointer-events: none; }
+.anim-glass[data-origin="top-left"] { --origin: top left; }
+.anim-glass[data-origin="bottom-left"] { --origin: bottom left; }
+.anim-glass[data-origin="bottom-right"] { --origin: bottom right; }
+.anim-glass[data-origin="top-right"] { --origin: top right; }
 .anim-pop[data-origin="bottom-left"] { --origin: bottom left; }
 .anim-pop[data-origin="bottom-right"] { --origin: bottom right; }
 .anim-pop[data-origin="top-right"] { --origin: top right; }
@@ -55,7 +66,7 @@
 .anim-fade[data-state="closed"] { animation: fade-out var(--dur-exit) var(--ease-in) both; }
 .anim-rise { animation: rise-in var(--dur-sheet) var(--ease-out) both; }
 .anim-item { animation: item-in var(--dur-base) var(--ease-out) both; }       /* a row or message added live, never on first paint */
-.anim-toast { animation: toast-in var(--dur-sheet) var(--ease-out) both; }
+.anim-toast { animation: glass-rise-in var(--t-glass) both; }
 .anim-chunk { animation: chunk-in var(--dur-fast) linear both; }              /* streamed text span */
 .anim-view { animation: fade-in var(--dur-base) var(--ease-out) both; }       /* route or panel body swap */
 /* Instant when the action came from the keyboard (data-kb set by the opener): palette, shortcuts. */
@@ -72,19 +83,23 @@
 .ind { position: absolute; left: 0; bottom: 0; width: 100px; height: 2px; border-radius: 2px; background: var(--text); transform-origin: 0 0; transform: translateX(var(--ind-x, 0)) scaleX(var(--ind-s, 0)); transition: transform var(--t-move); will-change: transform; }
 
 /* Legacy native popover class. Never use .pop for non-popover menus. */
-.pop { transform-origin: var(--origin, bottom left); animation: pop-in var(--t-snap) both; }
+.pop { transform-origin: var(--origin, bottom left); animation: glass-in var(--t-glass) both; }
 .pop[data-origin="bottom-right"] { --origin: bottom right; }
 .pop[data-origin="top-left"] { --origin: top left; }
 .pop[data-origin="top-right"] { --origin: top right; }
-.fpop { position: absolute; z-index: 30; bottom: calc(100% + 8px); margin: 0; border: 0; border-radius: var(--r-menu); background: var(--float-bg); box-shadow: var(--ring), var(--elev-1); transform-origin: var(--origin, bottom left); animation: pop-in var(--dur-base) var(--ease-out) both; outline: none; }
+.fpop {
+  position: absolute; z-index: 30; bottom: calc(100% + 8px); margin: 0; border: 1px solid transparent; border-radius: var(--r-card); outline: none;
+  background: var(--glass-thick); -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx); box-shadow: var(--glass-shadow-lift);
+  transform-origin: var(--origin, bottom left); animation: glass-in var(--t-glass) both;
+}
 .fpop[data-origin="bottom-right"] { --origin: bottom right; }
 .fpop[data-origin="bottom-left"] { --origin: bottom left; }
 
 /* Reduced motion: no travel, scale or loops; keep short fades so state changes stay legible. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
-  .pop, .fpop, .anim-pop, .anim-toast { animation: fade-in 100ms both !important; }
-  .anim-pop[data-state="closed"] { animation: fade-out 60ms both !important; }
+  .pop, .fpop, .anim-pop, .anim-glass, .anim-toast { animation: fade-in 100ms both !important; }
+  .anim-pop[data-state="closed"], .anim-glass[data-state="closed"] { animation: fade-out 60ms both !important; }
   .anim-rise, .anim-item, .anim-node { animation: fade-in 100ms both !important; }
 }
 

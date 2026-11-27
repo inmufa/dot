@@ -1,3 +1,4 @@
+/* List row: quiet fills only; it sits inside glass (sidebar, menus, palette). */
 .lr { position: relative; display: flex; align-items: center; min-height: var(--row-h); border-radius: var(--r-sm); transition: background-color var(--t-color); }
 .lr-hit { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-2); min-height: inherit; padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2); border: 0; border-radius: inherit; background: transparent; color: var(--text); font-size: var(--fs-md); text-align: left; text-decoration: none; cursor: pointer; }
 .lr-lead { display: grid; place-items: center; flex: none; width: 1.25rem; color: var(--text-muted); }
@@ -8,9 +9,10 @@
 .lr-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lr-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-faint); font-size: var(--fs-xs); letter-spacing: var(--ls-meta); }
 .lr-actions { display: flex; align-items: center; flex: none; padding-right: var(--s-1); color: var(--text-faint); transition: color var(--t-color); }
-.lr:has(.lr-hit:focus-visible) { background: var(--fill-hover); }
+.lr:has(.lr-hit:focus-visible) { background: var(--fill-hover); box-shadow: inset 0 0 0 2px var(--accent-text); }
 .lr .lr-hit:focus-visible { box-shadow: none; }
 .lr:active { background: var(--fill-active); }
-.lr[data-selected="true"] { background: var(--fill-active); }
+/* selected: a tint with a faint top light, never a glass layer (rows live inside glass panels) */
+.lr[data-selected="true"] { background: var(--fill-active); box-shadow: inset 0 1px 0 light-dark(color-mix(in srgb, var(--surface) 70%, transparent), color-mix(in srgb, var(--text) 6%, transparent)); }
 .lr[data-selected="true"] .lr-title { font-weight: var(--fw-ui); }
 @media (hover: hover) and (pointer: fine) { .lr:hover:not([data-selected="true"]) { background: var(--fill-hover); } .lr:hover:active { background: var(--fill-active); } .lr:hover .lr-actions, .lr:focus-within .lr-actions { color: var(--text-muted); } }

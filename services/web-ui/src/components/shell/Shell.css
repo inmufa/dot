@@ -1,11 +1,30 @@
-/* Top bar, banner, help sheet. Flat: no border, no blur. Same grid as a log entry: gutter | rail | body. */
-.main > .topbar { position: relative; z-index: 7; display: flex; align-items: center; gap: var(--s-3); min-height: 3.25rem; padding: 0 var(--s-2) 0 0; background: var(--bg); }
+/* Top bar: no bar at all. The title sits on the backdrop; the controls are floating glass capsules. */
+.main > .topbar { position: relative; z-index: 7; display: flex; align-items: center; gap: var(--s-3); min-height: 3.25rem; padding: var(--s-1) var(--s-2) 0 0; }
 .topbar-log { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; column-gap: var(--s-2); padding-left: var(--col-left); }
 .topbar-time { display: none; }
 .main > .topbar .topbar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
 .topbar-label { color: var(--text-muted); white-space: nowrap; }
 .topbar-tools { display: flex; align-items: center; gap: 2px; flex: none; }
-.menu-toggle { display: none; margin-left: var(--s-1); }
+.menu-toggle { display: none; margin-left: var(--s-2); }
+
+/* icon-only: clear glass, refracting lens. The tools share one capsule; their buttons are flat inside it. */
+.topbar-tools, .menu-toggle > .btn {
+  border: 1px solid transparent; border-radius: var(--r-full); background: var(--glass-clear);
+  -webkit-backdrop-filter: var(--glass-fx-lens); backdrop-filter: var(--glass-fx-lens); box-shadow: var(--glass-shadow);
+}
+.topbar-tools { padding: 2px; }
+.menu-toggle > .btn:focus-visible { box-shadow: var(--glass-shadow), var(--focus); }
+.topbar .btn-icon { color: var(--text); transition: background-color var(--t-color), color var(--t-color), transform var(--t-snap); }
+.topbar-tools .btn-icon { width: var(--hit-sm); min-height: var(--hit-sm); }
+.topbar-tools .btn-icon:active:not(:disabled), .menu-toggle > .btn:active { transform: scale(var(--glass-press-scale)); }
+.topbar-tools .btn[data-pressed="true"] { background: var(--fill-accent-strong); color: var(--accent-text); }
+.topbar .menu-toggle > .btn:active { background: var(--glass-hover-sheen) padding-box, linear-gradient(var(--glass-tint-clear), var(--glass-tint-clear)) padding-box, var(--glass-rim) border-box; }
+@media (hover: hover) and (pointer: fine) {
+  .topbar .menu-toggle > .btn:hover { background: var(--glass-hover-sheen) padding-box, linear-gradient(var(--glass-tint-clear), var(--glass-tint-clear)) padding-box, var(--glass-rim) border-box; }
+  .topbar-tools .btn[data-pressed="true"]:hover { background: var(--fill-accent-strong); }
+}
+@media (pointer: coarse) { .topbar-tools .btn-icon { width: var(--hit); min-height: var(--hit); } }
+@media (prefers-reduced-motion: reduce) { .topbar .btn-icon { transition: background-color var(--t-color), color var(--t-color); } .topbar .btn:active:not(:disabled) { transform: none; } }
 @media (max-width: 56rem) {
   .menu-toggle { display: inline-flex; }
   .topbar-log { padding-left: 0; }

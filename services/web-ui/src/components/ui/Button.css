@@ -1,39 +1,70 @@
-/* Buttons: pills. Outlined by default, solid accent for the one primary action, ghost for chrome. */
+/* Buttons: capsules. .btn is a glass control, .btn-primary solid accent under a glass finish, .btn-ghost quiet chrome.
+   Inside a glass panel (.sb .composer .floating .sheet .ui-menu .pal-box .canvas .topbar-tools .queue-wrap .banner .cv-offer .in-glass) .btn drops to a fill tint: never glass on glass. */
 .btn {
-  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); flex: none;
-  min-height: var(--hit); padding: 0 var(--s-5); border: 0; border-radius: var(--r-full);
-  background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--text); font-size: var(--fs-md); font-weight: 500; line-height: 1; white-space: nowrap;
-  transition: background-color var(--t-color), color var(--t-color), opacity var(--t-color);
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); flex: none;
+  min-height: var(--hit); padding: 0 var(--s-5); border: 1px solid transparent; border-radius: var(--r-full);
+  background: var(--glass-regular); -webkit-backdrop-filter: var(--glass-fx-lens); backdrop-filter: var(--glass-fx-lens);
+  box-shadow: var(--glass-inner), 0 1px 2px color-mix(in srgb, var(--shadow-ink) 6%, transparent), 0 4px 14px -6px color-mix(in srgb, var(--shadow-ink) 18%, transparent);
+  color: var(--text); font-size: var(--fs-md); font-weight: 500; line-height: 1; white-space: nowrap;
+  transition: transform var(--t-snap), background-color var(--t-color), color var(--t-color), opacity var(--t-color), box-shadow var(--t-color);
 }
+/* hover sheen: a brighter specular layer under the label */
+.btn::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: var(--glass-hover-sheen); opacity: 0; transition: opacity var(--t-color); pointer-events: none; }
 .btn-sm { min-height: var(--hit-sm); padding: 0 var(--s-4); font-size: var(--fs-sm); }
 .btn-lg { min-height: var(--hit-touch); padding: 0 var(--s-5); font-size: var(--fs-ui); }
-.btn-primary { background: var(--accent); box-shadow: none; color: var(--accent-contrast); font-weight: 600; }
-.btn-danger { background: var(--danger); box-shadow: none; color: var(--surface); font-weight: 600; }
-.btn-ghost { background: transparent; box-shadow: none; color: var(--text-muted); }
-.btn-icon { width: var(--hit); padding: 0; }
+.btn-icon { width: var(--hit); padding: 0; background: var(--glass-clear); }
 .btn-icon.btn-sm { width: var(--hit-sm); }
 .btn-icon.btn-lg { width: var(--hit-touch); }
 .btn-ic { display: grid; place-items: center; margin-left: -2px; }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
-.btn:active:not(:disabled, [aria-disabled="true"]) { background: var(--fill-active); }
-.btn-primary:active:not(:disabled) { background: color-mix(in srgb, var(--accent) 82%, var(--text)); }
-.btn-danger:active:not(:disabled) { background: color-mix(in srgb, var(--danger) 82%, var(--text)); }
-.btn-ghost:active:not(:disabled) { color: var(--text); }
-.btn[data-pressed="true"] { background: var(--fill-accent); color: var(--accent-text); }
-.btn[data-loading="true"] { cursor: progress; }
-.btn-spin { position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 700ms linear infinite; }
-.btn[data-loading="true"] { color: transparent; }
-.btn[data-loading="true"] .btn-spin { color: var(--text-muted); }
-.btn-primary[data-loading="true"] .btn-spin, .btn-danger[data-loading="true"] .btn-spin { color: var(--accent-contrast); }
-@media (hover: hover) and (pointer: fine) {
-  .btn:hover:not(:disabled, [aria-disabled="true"]) { background: var(--fill-hover); }
-  .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 90%, var(--text)); }
-  .btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 90%, var(--text)); }
-  .btn-ghost:hover:not(:disabled) { color: var(--text); }
-  .btn[data-pressed="true"]:hover { background: var(--fill-accent-strong); }
-  /* pressed must win over hover while the pointer is on the button */
-  .btn:hover:active:not(:disabled, [aria-disabled="true"]) { background: var(--fill-active); }
-  .btn-primary:hover:active:not(:disabled) { background: color-mix(in srgb, var(--accent) 82%, var(--text)); }
-  .btn-danger:hover:active:not(:disabled) { background: color-mix(in srgb, var(--danger) 82%, var(--text)); }
+
+/* primary and danger: solid fill, glass sheen and rim on top, no backdrop */
+.btn-primary, .btn-danger {
+  --btn-fill: var(--accent);
+  background: var(--glass-sheen) padding-box, linear-gradient(var(--btn-fill), var(--btn-fill)) padding-box, var(--glass-rim) border-box;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: var(--glass-inner), 0 1px 2px color-mix(in srgb, var(--shadow-ink) 10%, transparent), 0 6px 16px -6px color-mix(in srgb, var(--shadow-ink) 28%, transparent);
+  color: var(--accent-contrast); font-weight: 600;
 }
-@media (prefers-reduced-motion: reduce) { .btn-spin { animation-duration: 1.6s; } }
+.btn-danger { --btn-fill: var(--danger); color: var(--surface); }
+
+/* ghost: no material until touched */
+.btn-ghost { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: var(--text-muted); }
+.btn-ghost::before { display: none; }
+
+/* in a glass panel: quiet fill tint */
+:is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .btn:not(.btn-primary, .btn-danger, .btn-ghost) {
+  background: var(--fill-soft); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .btn:not(.btn-primary, .btn-danger, .btn-ghost):not(:focus-visible) { box-shadow: none; }
+:is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .btn:not(.btn-primary, .btn-danger)::before { display: none; }
+
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.btn:active:not(:disabled, [aria-disabled="true"]) { transform: scale(var(--glass-press-scale)); }
+.btn:active:not(:disabled, [aria-disabled="true"])::before { opacity: 1; }
+.btn-primary:active:not(:disabled) { --btn-fill: color-mix(in srgb, var(--accent) 86%, var(--text)); }
+.btn-danger:active:not(:disabled) { --btn-fill: color-mix(in srgb, var(--danger) 86%, var(--text)); }
+.btn-ghost:active:not(:disabled, [aria-disabled="true"]) { background: var(--fill-active); color: var(--text); }
+:is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .btn:not(.btn-primary, .btn-danger, .btn-ghost):active:not(:disabled) { background: var(--fill-active); }
+.btn[data-pressed="true"] { background: var(--fill-accent); color: var(--accent-text); }
+.btn:focus-visible { box-shadow: var(--focus); }
+
+.btn[data-loading="true"] { cursor: progress; color: transparent; }
+.btn-spin { position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 700ms linear infinite; }
+.btn[data-loading="true"] .btn-spin { color: var(--text-muted); }
+.btn-primary[data-loading="true"] .btn-spin { color: var(--accent-contrast); }
+.btn-danger[data-loading="true"] .btn-spin { color: var(--surface); }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled, [aria-disabled="true"])::before { opacity: 1; }
+  .btn-primary:hover:not(:disabled) { --btn-fill: color-mix(in srgb, var(--accent) 92%, var(--text)); }
+  .btn-danger:hover:not(:disabled) { --btn-fill: color-mix(in srgb, var(--danger) 92%, var(--text)); }
+  .btn-ghost:hover:not(:disabled, [aria-disabled="true"]) { background: var(--fill-hover); color: var(--text); }
+  :is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .btn:not(.btn-primary, .btn-danger, .btn-ghost):hover:not(:disabled) { background: var(--fill-hover); }
+  .btn[data-pressed="true"]:hover { background: var(--fill-accent-strong); }
+  /* pressed wins over hover while the pointer is on the button */
+  .btn-ghost:hover:active:not(:disabled, [aria-disabled="true"]) { background: var(--fill-active); }
+  .btn-primary:hover:active:not(:disabled) { --btn-fill: color-mix(in srgb, var(--accent) 86%, var(--text)); }
+  .btn-danger:hover:active:not(:disabled) { --btn-fill: color-mix(in srgb, var(--danger) 86%, var(--text)); }
+  :is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .btn:not(.btn-primary, .btn-danger, .btn-ghost):hover:active:not(:disabled) { background: var(--fill-active); }
+}
+@media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled, [aria-disabled="true"]) { transform: none; } .btn-spin { animation-duration: 1.6s; } }

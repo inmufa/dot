@@ -1,15 +1,21 @@
 /* Panels: calm lists in a wide side sheet. Spacing groups things; no leaders, no rules between rows. */
 .pn-intro { margin-bottom: var(--s-4); color: var(--text-muted); font-size: var(--fs-md); text-wrap: pretty; }
-.pn-bar { position: sticky; top: calc(-1 * var(--s-3)); z-index: 1; display: grid; gap: var(--s-2); margin: 0 calc(-1 * var(--s-2)) var(--s-3); padding: var(--s-2) var(--s-2) var(--s-2); background: var(--surface); }
+/* sticky tools on the glass sheet: the slab's own tint with a soft scroll-edge fade, not a solid strip */
+.pn-bar {
+  --pn-bleed: var(--s-5); /* .sheet-body inline padding: the band spans the slab */
+  position: sticky; top: calc(-1 * var(--s-3)); z-index: 1; display: grid; gap: var(--s-2); margin: 0 calc(-1 * var(--pn-bleed)) var(--s-1); padding: var(--s-2) var(--pn-bleed) var(--s-4);
+  background: linear-gradient(var(--glass-tint-thick) calc(100% - var(--s-3)), transparent);
+}
+@media (max-width: 40rem) { .pn-bar { --pn-bleed: var(--gutter); } }
 .pn-tools { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
 .pn-tools > .input, .pn-tools > .grow, .pn-tools > .pn-search { flex: 1; min-width: 0; }
 .pn-tools > :not(.input):not(.pn-search):not(.grow) { flex: none; }
 .pn-tools:not(:has(.input, .pn-search, .grow)) { justify-content: flex-end; } /* actions only: keep them right */
-.pn-count { color: var(--text-faint); font-size: var(--fs-sm); }
+.pn-count { color: var(--text-muted); font-size: var(--fs-sm); }
 .pn-note { margin-bottom: var(--s-3); color: var(--danger); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .pn-group { display: flex; align-items: baseline; gap: var(--s-2); margin: var(--s-6) 0 var(--s-3); font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
 .pn-group:first-child { margin-top: var(--s-2); }
-.pn-group span { color: var(--text-faint); font-weight: 400; font-variant-numeric: tabular-nums; }
+.pn-group span { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 .pn-list { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
 .pn-item { content-visibility: auto; contain-intrinsic-size: auto 4.5rem; display: grid; gap: var(--s-1); padding: var(--s-2) var(--s-3); margin-inline: calc(-1 * var(--s-3)); border-radius: var(--r-sm); transition: background-color var(--t-color); }
 @media (hover: hover) and (pointer: fine) { .pn-item:hover { background: var(--fill-hover); } }
@@ -21,7 +27,7 @@
 .pn-acts { display: flex; align-items: center; gap: var(--s-1); margin-left: auto; flex: none; }
 .pn-sub { display: grid; gap: var(--s-1); min-width: 0; }
 .pn-loading { display: grid; gap: var(--s-4); padding-top: var(--s-2); }
-.pn-meta { display: flex; flex-wrap: wrap; color: var(--text-faint); font-size: var(--fs-sm); }
+.pn-meta { display: flex; flex-wrap: wrap; color: var(--text-muted); font-size: var(--fs-sm); }
 .pn-meta > span + span::before { content: "\00b7"; margin: 0 0.5em; }
 .pn-meta [data-tone="warn"] { color: var(--warning); }
 .pn-meta [data-tone="bad"] { color: var(--danger); }
@@ -35,7 +41,7 @@
 .pn-status[data-tone="warn"] { --dot: var(--warning); }
 .pn-status[data-tone="bad"] { --dot: var(--danger); color: var(--danger); }
 .pn-status[data-tone="info"] { --dot: var(--info); }
-.pn-form { display: grid; gap: var(--s-3); margin: var(--s-2) 0 var(--s-5); padding: var(--s-4); border-radius: var(--r-card); background: var(--fill-soft); }
+.pn-form { display: grid; gap: var(--s-3); margin: var(--s-2) 0 var(--s-5); padding: var(--s-4); border-radius: var(--r-card); background: var(--fill-soft); box-shadow: inset 0 0 0 1px var(--hairline); }
 .pn-form .input-area { resize: vertical; }
 .pn-actions { display: flex; justify-content: flex-end; gap: var(--s-2); }
 .pn-more { margin-top: var(--s-4); }
@@ -77,4 +83,4 @@
 .vault-save { display: grid; gap: var(--s-3); }
 .vault-save .field { margin-bottom: 0; }
 .vault-save .dlg-actions { padding-top: var(--s-1); }
-.vault-when { color: var(--text-faint); font-family: var(--ff-mono); font-size: var(--fs-xs); letter-spacing: var(--ls-rec); overflow-wrap: anywhere; }
+.vault-when { color: var(--text-muted); font-family: var(--ff-mono); font-size: var(--fs-xs); letter-spacing: var(--ls-rec); overflow-wrap: anywhere; }

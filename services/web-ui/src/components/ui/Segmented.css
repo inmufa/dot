@@ -1,9 +1,37 @@
-/* Also used by raw markup: .seg > label > input + text. */
-.seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--r-full); background: var(--fill-soft); max-width: 100%; }
-.seg label { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: calc(var(--hit) - 6px); padding: 0 var(--s-3); border-radius: var(--r-full); cursor: pointer; color: var(--text-muted); font-size: var(--fs-md); font-weight: 500; transition: background-color var(--dur-fast), color var(--dur-fast); }
-.seg[data-size="sm"] label { min-height: calc(var(--hit-sm) - 4px); font-size: var(--fs-sm); padding: 0 var(--s-2); }
+/* Segmented: a glass capsule track; a solid bead (.seg-thumb, set by useThumb) slides to the checked segment and stretches while moving.
+   Raw markup (.seg > label > input + text, no thumb) paints the bead on the checked label instead. */
+.seg {
+  position: relative; isolation: isolate; display: inline-flex; gap: 2px; padding: 3px; max-width: 100%;
+  border: 1px solid transparent; border-radius: var(--r-full);
+  background: var(--glass-regular); -webkit-backdrop-filter: var(--glass-fx-lens); backdrop-filter: var(--glass-fx-lens);
+  box-shadow: var(--glass-inner), 0 1px 2px color-mix(in srgb, var(--shadow-ink) 6%, transparent);
+}
+.seg label { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: calc(var(--hit) - 8px); padding: 0 var(--s-3); border-radius: var(--r-full); cursor: pointer; color: var(--text-muted); font-size: var(--fs-md); font-weight: 500; transition: background-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast); }
+.seg[data-size="sm"] label { min-height: calc(var(--hit-sm) - 8px); font-size: var(--fs-sm); padding: 0 var(--s-2); }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: var(--ring), 0 1px 2px light-dark(rgb(20 40 55 / 0.1), rgb(0 0 0 / 0.3)); }
+.seg label:has(input:checked) { color: var(--text); }
 .seg label:has(input:focus-visible) { box-shadow: var(--focus); }
 .seg label[data-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
-@media (hover: hover) and (pointer: fine) { .seg label:not(:has(input:checked)):hover { color: var(--text); background: var(--fill-hover); } }
+
+/* the bead: solid surface with a glass rim and top light, readable under any label */
+.seg-thumb, .seg:not(:has(.seg-thumb)) label:has(input:checked) {
+  background: var(--glass-sheen) padding-box, linear-gradient(var(--surface), var(--surface)) padding-box, var(--glass-rim) border-box;
+  box-shadow: var(--glass-inner), 0 1px 2px color-mix(in srgb, var(--shadow-ink) 10%, transparent), 0 3px 10px -4px color-mix(in srgb, var(--shadow-ink) 22%, transparent);
+}
+.seg:not(:has(.seg-thumb)) label { border: 1px solid transparent; }
+.seg-thumb {
+  position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--thumb-w, 0); translate: var(--thumb-x, 0) 0;
+  border: 1px solid transparent; border-radius: var(--r-full); pointer-events: none;
+}
+/* width moves with translate: one small element, no layout around it */
+.seg[data-thumb="ready"] .seg-thumb { transition: translate var(--t-soft), width var(--t-soft); }
+.seg[data-move="a"] .seg-thumb { animation: thumb-stretch-a 320ms var(--ease-out); }
+.seg[data-move="b"] .seg-thumb { animation: thumb-stretch-b 320ms var(--ease-out); }
+@keyframes thumb-stretch-a { 35% { scale: 1.07 0.9; } }
+@keyframes thumb-stretch-b { 35% { scale: 1.07 0.9; } }
+
+/* in a glass panel: the track is a quiet fill, the bead stays solid */
+:is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .seg { background: var(--fill-soft); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+
+@media (hover: hover) and (pointer: fine) { .seg label:not(:has(input:checked)):hover { color: var(--text); } }
+@media (prefers-reduced-motion: reduce) { .seg .seg-thumb { animation: none; transition: none; } }

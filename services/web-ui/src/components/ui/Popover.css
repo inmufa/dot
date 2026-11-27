@@ -1,6 +1,7 @@
-/* One look for every floating panel: menus, selects, tooltips-with-content, small forms. */
+/* One look for every floating panel: menus, selects, tooltips-with-content, small forms. Thick glass slab; motion from .anim-pop. */
 .floating {
   position: fixed; z-index: var(--z-menu); min-width: 11rem; max-width: min(24rem, calc(100vw - 16px)); overflow-y: auto; overscroll-behavior: contain;
-  padding: var(--s-1); border-radius: var(--r-menu); background: var(--float-bg); color: var(--text);
-  box-shadow: var(--ring), var(--elev-1); outline: none;
+  padding: 6px; border: 1px solid transparent; border-radius: var(--r-card); color: var(--text); outline: none;
+  background: var(--glass-thick); -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx);
+  box-shadow: var(--glass-shadow-lift);
 }

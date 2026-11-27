@@ -10,11 +10,12 @@
 .transcript { padding-top: var(--s-6); }
 .turns { display: block; }
 
-/* Jump-to-latest: centered by margin so transform stays free for a vertical entrance; .btn.jump beats .btn's translucent fill to read over content. */
-.btn.jump { position: absolute; bottom: calc(var(--dock-h, 9rem) + var(--s-3)); z-index: 5; left: 50%; margin-left: -1.25rem; width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; gap: 0; display: grid; place-items: center; border-radius: 50%; color: var(--text); background: var(--surface); box-shadow: var(--ring), var(--elev-1); animation: jump-rise var(--dur-base) var(--ease-out); }
+/* Jump-to-latest: a floating glass bead over the transcript; centered by margin so transform stays free for the entrance and press. */
+.btn.jump { position: absolute; bottom: calc(var(--dock-h, 9rem) + var(--s-3)); z-index: 5; left: 50%; margin-left: -1.25rem; width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; gap: 0; display: grid; place-items: center; border-radius: 50%; color: var(--text); background: var(--glass-regular); -webkit-backdrop-filter: var(--glass-fx-lens); backdrop-filter: var(--glass-fx-lens); box-shadow: var(--glass-shadow-lift); animation: jump-rise var(--dur-base) var(--ease-out); }
+.btn.jump:focus-visible { box-shadow: var(--focus), var(--glass-shadow-lift); }
 @keyframes jump-rise { from { opacity: 0; transform: translateY(8px); } }
 /* unread marker: a small accent dot on the button corner, no text */
-.jump-dot { position: absolute; top: 0.3rem; right: 0.3rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+.jump-dot { position: absolute; top: 0.25rem; right: 0.25rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 @keyframes q-pulse { 50% { opacity: 0.45; } }
 
@@ -35,18 +36,20 @@
 .prose a { color: var(--accent-text); text-underline-offset: 3px; }
 .prose blockquote { padding-left: var(--s-4); box-shadow: inset 2px 0 0 var(--rail); color: var(--text-muted); }
 .prose hr { border: 0; height: 0; border-top: var(--leader); margin-block: var(--s-5); }
-.ic { padding: 0.1em 0.35em; border-radius: var(--r-xs); background: var(--surface-2); font-family: var(--ff-mono); font-size: var(--code-scale); letter-spacing: 0; overflow-wrap: anywhere; }
+.ic { padding: 0.1em 0.35em; border-radius: var(--r-xs); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline); font-family: var(--ff-mono); font-size: var(--code-scale); letter-spacing: 0; overflow-wrap: anywhere; }
 .table-wrap { overflow-x: auto; max-width: 100%; }
+/* tables are content: a solid card on the aurora, header on a quiet band */
+.prose .table-wrap { border: 1px solid var(--hairline); border-radius: var(--r-ctl); background: var(--surface); box-shadow: var(--glass-inner), 0 1px 2px color-mix(in srgb, var(--shadow-ink) 5%, transparent); scrollbar-width: thin; }
 /* 14px at 450: Onest at 13/400 renders thin on Linux */
 .prose table { border-collapse: collapse; font-size: var(--fs-md); font-weight: 450; color: var(--text); width: max-content; min-width: 100%; }
-.prose th, .prose td { padding: var(--s-2) var(--s-4) var(--s-2) 0; border-bottom: 1px solid var(--hairline); text-align: left; vertical-align: top; }
-.prose th { color: var(--text-muted); font-weight: 600; font-size: var(--fs-md); }
+.prose th, .prose td { padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--hairline); text-align: left; vertical-align: top; }
+.prose th { color: var(--text-muted); font-weight: 600; font-size: var(--fs-md); background: var(--fill-soft); }
 .prose td[style*="right"], .prose th[style*="right"], .prose td[style*="center"] { font-family: var(--ff-mono); font-variant-numeric: tabular-nums; }
 .prose tr:last-child td { border-bottom: 0; }
 
-/* code: flat block, no header bar; language and copy sit in the corner */
-.code { position: relative; border-radius: var(--r-ctl); background: var(--surface-2); overflow: hidden; min-width: 0; max-width: 100%; }
-.code-corner { position: absolute; top: var(--s-1); right: var(--s-1); z-index: 1; display: flex; align-items: center; gap: var(--s-1); padding-left: var(--s-2); border-radius: var(--r-xs); background: var(--surface-2); }
+/* code: a solid block (content, never glass) with a hairline edge and a top light; language and copy sit in the corner */
+.code { position: relative; border: 1px solid var(--hairline); border-radius: var(--r-ctl); background: var(--surface-2); box-shadow: var(--glass-inner), 0 1px 2px color-mix(in srgb, var(--shadow-ink) 5%, transparent); overflow: hidden; min-width: 0; max-width: 100%; }
+.code-corner { position: absolute; top: var(--s-1); right: var(--s-1); z-index: 1; display: flex; align-items: center; gap: var(--s-1); padding-left: var(--s-2); border-radius: var(--r-sm); background: var(--surface-2); }
 .code-lang { color: var(--text-muted); }
 .code-copy { opacity: 0; transition: opacity var(--dur-fast); }
 .code:hover .code-copy, .code:focus-within .code-copy, .code-copy:focus-visible { opacity: 1; }
@@ -66,14 +69,17 @@
 .e-info .bullet { --c: var(--info); }
 .flash { font-size: var(--fs-sm); color: var(--warning); padding: 0 var(--s-1); overflow-wrap: anywhere; }
 
-/* sources: numbered mono chips, no pills */
+/* sources: numbered glass capsules (controls over the transcript) */
 .sources { display: flex; flex-wrap: wrap; gap: var(--s-1); }
-.src-chip { display: inline-flex; align-items: center; gap: var(--s-2); max-width: 100%; min-height: var(--hit-sm); padding: 0 var(--s-3) 0 var(--s-2); border: 0; border-radius: var(--r-sm); background: var(--fill-soft); color: var(--text); font-size: var(--fs-sm); text-decoration: none; }
+.src-chip { display: inline-flex; align-items: center; gap: var(--s-2); max-width: 100%; min-height: var(--hit-sm); padding: 0 var(--s-3) 0 var(--s-3); border: 1px solid transparent; border-radius: var(--r-full); background: var(--glass-regular); -webkit-backdrop-filter: var(--glass-fx-lens); backdrop-filter: var(--glass-fx-lens); box-shadow: var(--glass-inner), 0 1px 2px color-mix(in srgb, var(--shadow-ink) 6%, transparent); color: var(--text); font-size: var(--fs-sm); text-decoration: none; transition: transform var(--t-snap); }
+.src-chip:active { transform: scale(var(--glass-press-scale)); }
+.src-chip:focus-visible { box-shadow: var(--focus); }
 .src-n { font: 500 var(--fs-xs) var(--ff-sans); font-variant-numeric: tabular-nums; color: var(--accent-text); }
 .src-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .src-h { font: var(--fs-xs) var(--ff-sans); color: var(--text-faint); }
-.src-all { padding-left: var(--s-3); background: transparent; color: var(--accent-text); cursor: pointer; }
-@media (hover: hover) and (pointer: fine) { .src-chip:hover { background: var(--fill-active); } }
+.src-all { padding-left: var(--s-3); border-color: transparent; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: var(--accent-text); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .src-chip:hover { background: var(--glass-hover-sheen) padding-box, var(--glass-regular); } .src-all:hover { background: var(--fill-hover); } }
+@media (prefers-reduced-motion: reduce) { .src-chip:active { transform: none; } }
 @media (max-width: 30rem) { .src-h { display: none; } }
 
 .widget-skel { height: 9rem; border-radius: var(--r-card); background: var(--fill-soft); animation: q-pulse 1.6s ease-in-out infinite; }
@@ -98,7 +104,7 @@
 .cmp-btn .chev { flex: none; transition: transform var(--dur-fast) var(--ease-out); }
 .cmp-btn[aria-expanded="true"] .chev { transform: rotate(90deg); }
 @media (hover: hover) and (pointer: fine) { .cmp-btn:hover { color: var(--text-muted); } }
-.cmp-body { flex-basis: 100%; white-space: normal; max-height: min(22rem, 42dvh); overflow: auto; margin-top: var(--s-2); padding: var(--s-3) var(--s-4); border-radius: var(--r-ctl); background: var(--fill-soft); box-shadow: inset 2px 0 0 var(--rail); }
+.cmp-body { flex-basis: 100%; white-space: normal; max-height: min(22rem, 42dvh); overflow: auto; margin-top: var(--s-2); padding: var(--s-3) var(--s-4); border: 1px solid var(--hairline); border-radius: var(--r-ctl); background: var(--surface); box-shadow: var(--glass-inner); }
 .cmp-body .prose { font-size: var(--fs-md); line-height: var(--lh-ui); color: var(--text-muted); }
 .cmp-body .prose > * + * { margin-top: var(--s-3); }
 .cmp-body .prose strong { color: var(--text); font-weight: 600; }

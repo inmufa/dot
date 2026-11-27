@@ -20,6 +20,17 @@ interface Props {
   id?: string;
 }
 
+// a glass (backdrop-filter) or transformed host becomes the containing block of fixed children: find its origin
+function fixedOrigin(host: Element): { top: number; left: number } {
+  if (host === document.body) return { top: 0, left: 0 };
+  const probe = document.createElement("i");
+  probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden";
+  host.appendChild(probe);
+  const r = probe.getBoundingClientRect();
+  probe.remove();
+  return { top: r.top, left: r.left };
+}
+
 /** Fixed-position floating panel (not a native popover). Flips up/down, closes on outside press and Esc. */
 export function Popover({ open, onClose, anchorRef, children, side = "auto", align = "start", matchWidth, role = "dialog", label, className, focusPanel, id }: Props) {
   const ref = useRef<HTMLDivElement>(null);
@@ -49,7 +60,9 @@ export function Popover({ open, onClose, anchorRef, children, side = "auto", ali
       const a = anchorRef.current, p = ref.current;
       if (!a || !p) return;
       const r = a.getBoundingClientRect();
-      const next = place(r, { width: matchWidth ? r.width : p.offsetWidth, height: p.scrollHeight }, window.innerWidth, window.innerHeight, { side, align });
+      const placed = place(r, { width: matchWidth ? r.width : p.offsetWidth, height: p.scrollHeight }, window.innerWidth, window.innerHeight, { side, align });
+      const o = fixedOrigin(host);
+      const next = o.top || o.left ? { ...placed, top: placed.top - o.top, left: placed.left - o.left } : placed;
       if (matchWidth) setAnchorW(r.width);
       setPos((prev) => (prev && prev.top === next.top && prev.left === next.left && prev.side === next.side ? prev : next));
     };

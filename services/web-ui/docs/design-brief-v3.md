@@ -1,5 +1,7 @@
 # Dot web UI: design brief v3 ("Quiet")
 
+Superseded by `design-brief-v4.md` (Liquid Glass) for surfaces, materials and motion.
+
 Supersedes `design-brief-v2.md` where they conflict. Showcase of every primitive: `/kit` (dev only, 404 in production), screenshots via `node scripts/kit.mjs <slot> <outDir>` against `scripts/dev-stack.mjs <slot>`.
 
 ## Direction

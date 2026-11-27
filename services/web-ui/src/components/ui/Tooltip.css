@@ -1,2 +1,9 @@
-.tip { position: fixed; z-index: var(--z-tip); max-width: 16rem; padding: 4px 8px; border-radius: var(--r-sm); background: var(--text); color: var(--bg); font-size: var(--fs-xs); font-weight: 500; line-height: 1.4; pointer-events: none; animation: fade-in 120ms both; }
+/* Small thick-glass tip: --text on the slab, never inverted. */
+.tip {
+  position: fixed; z-index: var(--z-tip); max-width: 16rem; padding: 5px 10px; border: 1px solid transparent; border-radius: var(--r-sm);
+  background: var(--glass-thick); -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx); box-shadow: var(--glass-shadow);
+  color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-ui); line-height: 1.4; pointer-events: none;
+  transform-origin: center; animation: glass-in var(--t-snap) both;
+}
 .tip-anchor { display: inline-flex; }
+@media (prefers-reduced-motion: reduce) { .tip { animation: fade-in 100ms both !important; } }

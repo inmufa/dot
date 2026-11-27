@@ -5,6 +5,9 @@
   margin: 0; min-width: 0; max-width: 100%; display: grid; gap: var(--s-3); font-family: var(--ff-sans); font-size: var(--fs-md);
   animation: rise-in var(--t-soft) both;
 }
+/* widgets are content: a solid card on the aurora (callout and choices stay bare) */
+.wg:not([data-bare="true"]) { padding: var(--s-4) var(--s-5); border: 1px solid var(--hairline); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--glass-inner), 0 1px 2px color-mix(in srgb, var(--shadow-ink) 5%, transparent), 0 8px 24px -12px color-mix(in srgb, var(--shadow-ink) 16%, transparent); }
+@media (max-width: 40rem) { .wg:not([data-bare="true"]) { padding: var(--s-3) var(--s-4); } }
 .wg-title { font: 500 var(--fs-xs) var(--ff-mono); letter-spacing: var(--ls-rec); color: var(--text-faint); margin: 0; overflow-wrap: anywhere; }
 .wg-raw { margin: 0; padding: var(--s-3) var(--s-4); max-height: 14rem; overflow: auto; border-radius: var(--r-ctl); background: var(--fill-soft); font-family: var(--ff-mono); font-size: var(--fs-xs); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .wg-skel { height: 15rem; border-radius: var(--r-ctl); background: var(--fill-soft); animation: q-pulse 1.6s ease-in-out infinite; }
@@ -19,7 +22,7 @@
 .wg-scroll:focus-visible { box-shadow: inset 0 0 0 1.5px var(--accent-text); border-radius: var(--r-sm); }
 .wg table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: var(--fs-sm); }
 .wg caption { caption-side: top; text-align: left; padding: 0 0 var(--s-2); color: var(--text-muted); font-size: var(--fs-xs); }
-.wg th { position: sticky; top: 0; z-index: 1; background: var(--bg); text-align: left; padding: 0; border-bottom: 1px solid var(--border); font: 500 var(--fs-xs) var(--ff-mono); letter-spacing: var(--ls-rec); color: var(--text-faint); white-space: nowrap; }
+.wg th { position: sticky; top: 0; z-index: 1; background: var(--surface); text-align: left; padding: 0; border-bottom: 1px solid var(--border); font: 500 var(--fs-xs) var(--ff-mono); letter-spacing: var(--ls-rec); color: var(--text-faint); white-space: nowrap; }
 .wg th button { display: flex; align-items: center; gap: var(--s-1); width: 100%; min-height: var(--hit-sm); padding: 0 var(--s-4) 0 0; font: inherit; text-align: inherit; }
 .wg th:last-child button { padding-right: 0; }
 .wg th[data-num="true"] button { justify-content: flex-end; }
@@ -50,7 +53,7 @@
 .wg-plot[data-play="true"] .wg-reveal { animation: wg-wipe 700ms var(--ease-out) both; }
 .wg-plot:not([data-play="true"]) .wg-reveal { width: 0; }
 @keyframes wg-wipe { from { transform: scaleX(0); } }
-.wg-tip { position: absolute; top: 8px; z-index: 2; display: grid; gap: 2px; padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--ring), var(--shadow-menu); font-size: var(--fs-xs); pointer-events: none; white-space: nowrap; }
+.wg-tip { position: absolute; top: 8px; z-index: 2; display: grid; gap: 2px; padding: var(--s-2) var(--s-3); border: 1px solid var(--hairline); border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--glass-inner), var(--elev-1); font-size: var(--fs-xs); pointer-events: none; white-space: nowrap; }
 .wg-tip span { display: flex; align-items: center; gap: var(--s-2); } .wg-tip b { font-family: var(--ff-mono); font-weight: 600; margin-left: auto; padding-left: var(--s-3); }
 .wg-tip i, .wg-legend i { width: var(--dot-s); height: var(--dot-s); border-radius: 50%; flex: none; }
 .wg-legend { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); list-style: none; padding: 0; margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
@@ -117,8 +120,8 @@
 .wg-card dl { margin: var(--s-1) 0 0; display: grid; gap: 2px; font-size: var(--fs-xs); }
 .wg-card dl div { display: flex; justify-content: space-between; gap: var(--s-3); } .wg-card dt { color: var(--text-faint); } .wg-card dd { margin: 0; font-family: var(--ff-mono); letter-spacing: var(--ls-rec); overflow-wrap: anywhere; text-align: right; }
 
-/* callout: a log line, dot-like icon and title carry the level, no fill, a hairline above */
-.wg-callout { display: flex; gap: var(--s-3); padding: var(--s-3) 0 0; border-top: 1px solid var(--hairline); --lc: var(--info); }
+/* callout: a solid card tinted by its level; icon and title carry the level */
+.wg-callout { --lc: var(--info); display: flex; gap: var(--s-3); padding: var(--s-3) var(--s-4); border: 1px solid color-mix(in srgb, var(--lc) 24%, var(--hairline)); border-radius: var(--r-ctl); background: color-mix(in srgb, var(--lc) 7%, var(--surface)); box-shadow: var(--glass-inner); }
 .wg-callout[data-level="success"] { --lc: var(--success); } .wg-callout[data-level="warning"] { --lc: var(--warning); } .wg-callout[data-level="danger"] { --lc: var(--danger); }
 .wg-callout > svg { flex: none; margin-top: 2px; color: var(--lc); }
 .wg-callout div { min-width: 0; display: grid; gap: 2px; } .wg-callout p { margin: 0; overflow-wrap: anywhere; line-height: 1.5; }

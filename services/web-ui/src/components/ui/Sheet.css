@@ -1,35 +1,57 @@
-/* Modal surfaces: side sheet on desktop, bottom sheet on phone, small centered dialog. Depth from shadow, not outlines. */
-.sheet {
-  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; width: min(40rem, 100vw); max-width: 100vw;
-  height: 100dvh; max-height: 100dvh; border: 0; box-shadow: var(--elev-3);
-  background: var(--surface); color: var(--text); overflow: hidden;
-  transform: translateX(100%); opacity: 0;
-  /* closed state owns the exit: faster than the enter */
-  transition: transform 160ms var(--ease-in), opacity 140ms var(--ease-in), overlay 160ms allow-discrete, display 160ms allow-discrete;
+/* Modal surfaces on thick glass: a floating side slab on desktop, a floating bottom sheet on phone, a small centered dialog.
+   They grow from their edge out of a short blur and leave faster. Scrims are light and slightly blurred so the slab reads on top. */
+:root {
+  --scrim-glass: light-dark(color-mix(in srgb, var(--shadow-ink) 18%, transparent), color-mix(in srgb, var(--shadow-ink) 38%, transparent));
+  --scrim-fx: blur(4px);
+  --sheet-gap: var(--s-2);
 }
-.sheet-wide { width: min(40rem, 100vw); }
-.sheet[open] { transform: none; opacity: 1; display: flex; flex-direction: column; transition: transform var(--dur-sheet) var(--ease-drawer), opacity var(--dur-sheet) var(--ease-out), overlay var(--dur-sheet) allow-discrete, display var(--dur-sheet) allow-discrete; }
-@starting-style { .sheet[open] { transform: translateX(100%); opacity: 0; } }
-.sheet::backdrop { background: var(--scrim); opacity: 0; transition: opacity 140ms var(--ease-in), overlay var(--dur-sheet) allow-discrete, display var(--dur-sheet) allow-discrete; }
+:root[data-glass="solid"] { --scrim-fx: none; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { :root { --scrim-fx: none; } }
+
+/* overflow stays visible: the glass makes the dialog the containing block of portalled menus, which must not be clipped */
+.sheet {
+  position: fixed; inset: max(var(--sheet-gap), var(--safe-t)) max(var(--sheet-gap), var(--safe-r)) max(var(--sheet-gap), var(--safe-b)) auto;
+  margin: 0; padding: 0; width: min(40rem, calc(100vw - 2 * var(--sheet-gap))); max-width: none; height: auto; max-height: none;
+  border: 1px solid transparent; border-radius: var(--r-sheet); color: var(--text); overflow: visible;
+  background: var(--glass-thick); -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx);
+  box-shadow: var(--glass-shadow-lift);
+  transform-origin: right center; transform: translateX(2rem) scale(0.96); filter: blur(var(--glass-in-blur)); opacity: 0;
+  /* closed state owns the exit: faster than the enter */
+  transition: transform 160ms var(--ease-in), opacity 140ms var(--ease-in), filter 140ms var(--ease-in), overlay 160ms allow-discrete, display 160ms allow-discrete;
+}
+.sheet-wide { width: min(40rem, calc(100vw - 2 * var(--sheet-gap))); }
+.sheet[open] {
+  transform: none; filter: none; opacity: 1; display: flex; flex-direction: column;
+  transition: transform var(--t-sheet), opacity var(--dur-sheet) var(--ease-out), filter var(--dur-sheet) var(--ease-out), overlay var(--spring-sheet-dur) allow-discrete, display var(--spring-sheet-dur) allow-discrete;
+}
+@starting-style { .sheet[open] { transform: translateX(2rem) scale(0.96); filter: blur(var(--glass-in-blur)); opacity: 0; } }
+.sheet::backdrop {
+  background: var(--scrim-glass); -webkit-backdrop-filter: var(--scrim-fx); backdrop-filter: var(--scrim-fx); opacity: 0;
+  transition: opacity 140ms var(--ease-in), overlay var(--dur-sheet) allow-discrete, display var(--dur-sheet) allow-discrete;
+}
 .sheet[open]::backdrop { opacity: 1; transition: opacity var(--dur-sheet) var(--ease-out), overlay var(--dur-sheet) allow-discrete, display var(--dur-sheet) allow-discrete; }
 @starting-style { .sheet[open]::backdrop { opacity: 0; } }
 .sheet-head { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-4) var(--s-5) var(--s-2); }
 .sheet-titles { flex: 1; min-width: 0; display: grid; gap: var(--s-1); }
 .sheet-head h2 { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.01em; min-width: 0; }
 .sheet-desc { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; text-wrap: pretty; max-width: 34rem; }
-.sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s-3) var(--s-5) var(--s-6); overscroll-behavior: contain; }
+/* the scroller clips its own content to the slab's rounded bottom */
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s-3) var(--s-5) var(--s-6); overscroll-behavior: contain; border-radius: 0 0 calc(var(--r-sheet) - 1px) calc(var(--r-sheet) - 1px); }
 @media (max-width: 40rem) { .sheet-head { padding: var(--s-4) var(--gutter) var(--s-3); } .sheet-body { padding-inline: var(--gutter); } }
-/* Phone and tablet portrait: panels are bottom sheets with a grabber. */
+/* Phone and tablet portrait: panels are floating bottom sheets with a grabber. */
 @media (max-width: 56rem) {
-  .sheet:not(.sheet-center) { inset: auto 0 0 0; width: 100vw; height: min(92dvh, 52rem); border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; transform: translateY(100%); padding-bottom: env(safe-area-inset-bottom); }
+  .sheet:not(.sheet-center) {
+    inset: auto max(var(--sheet-gap), var(--safe-r)) max(var(--sheet-gap), var(--safe-b)) max(var(--sheet-gap), var(--safe-l));
+    width: auto; height: min(calc(92dvh - var(--safe-t)), 52rem); transform-origin: bottom center; transform: translateY(100%);
+  }
   .sheet:not(.sheet-center)[open] { transform: none; }
-  @starting-style { .sheet:not(.sheet-center)[open] { transform: translateY(100%); opacity: 0; } }
+  @starting-style { .sheet:not(.sheet-center)[open] { transform: translateY(100%); filter: blur(var(--glass-in-blur)); opacity: 0; } }
   .sheet:not(.sheet-center) .sheet-head { position: relative; padding-top: var(--s-4); }
-  .sheet:not(.sheet-center) .sheet-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 2.25rem; height: 4px; margin-left: -1.125rem; border-radius: 2px; background: var(--surface-3); }
+  .sheet:not(.sheet-center) .sheet-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 2.25rem; height: 4px; margin-left: -1.125rem; border-radius: 2px; background: color-mix(in srgb, var(--text) 24%, transparent); }
 }
-.sheet-center { inset: 0; padding-bottom: var(--s-2); margin: auto; width: min(26rem, calc(100vw - 2rem)); height: fit-content; max-height: calc(100dvh - 2rem); border: 0; border-radius: var(--r-card); transform: scale(0.97); box-shadow: var(--ring), var(--elev-2); }
+.sheet-center { inset: 0; padding-bottom: var(--s-2); margin: auto; width: min(26rem, calc(100vw - 2rem)); height: fit-content; max-height: calc(100dvh - 2rem); border-radius: var(--r-sheet); transform-origin: center; transform: scale(0.96); }
 .sheet-center[open] { transform: none; }
-@starting-style { .sheet-center[open] { transform: scale(0.97); opacity: 0; } }
+@starting-style { .sheet-center[open] { transform: scale(0.96); filter: blur(var(--glass-in-blur)); opacity: 0; } }
 
 .sheet-center .sheet-body { padding: 0 var(--gutter) var(--s-2); overflow: visible; }
 .dlg-body { color: var(--text-muted); font-size: var(--fs-md); overflow-wrap: anywhere; }

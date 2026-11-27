@@ -1,9 +1,10 @@
-.card { border-radius: var(--r-card); background: var(--surface-2); color: var(--text); min-width: 0; }
+/* Card: content, so solid. Surface, hairline edge and a top light; raised adds a soft lift. */
+.card { border: 1px solid var(--hairline); border-radius: var(--r-card); background: var(--surface); color: var(--text); min-width: 0; box-shadow: var(--glass-inner); }
 .card[data-pad="true"] { padding: var(--s-4); }
-.card[data-tone="flat"] { background: transparent; }
-.card[data-tone="raised"] { background: var(--surface); box-shadow: var(--ring); }
-.card[data-tone="sunken"] { background: var(--fill-soft); }
-.card[data-tone="accent"] { background: var(--fill-accent); }
+.card[data-tone="flat"] { background: transparent; border-color: transparent; box-shadow: none; }
+.card[data-tone="raised"] { box-shadow: var(--glass-inner), var(--elev-1); }
+.card[data-tone="sunken"] { background: var(--fill-soft); box-shadow: inset 0 1px 2px color-mix(in srgb, var(--shadow-ink) 6%, transparent); }
+.card[data-tone="accent"] { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 22%, var(--hairline)); }
 .sect { display: grid; gap: var(--s-3); margin-bottom: var(--s-6); }
 .sect-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
 .sect-head h3 { font-size: var(--fs-md); font-weight: 600; }

@@ -2,16 +2,27 @@
 .field > label, .field > .label { font-weight: 500; font-size: var(--fs-sm); color: var(--text); }
 .field .help { color: var(--text-muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .field .field-error { color: var(--danger); }
+/* Inputs: a quiet sunken well (not glass); focus lifts it to a solid surface with a glass rim and an accent ring. */
 .input {
-  width: 100%; min-height: var(--hit); padding: 0 var(--s-3); border: 0; border-radius: var(--r-ctl);
-  background: var(--fill-soft); color: var(--text); box-shadow: inset 0 0 0 1px transparent;
+  width: 100%; min-height: var(--hit); padding: 0 var(--s-3); border: 1px solid transparent; border-radius: var(--r-ctl);
+  background: linear-gradient(var(--fill-soft), var(--fill-soft)) padding-box, linear-gradient(var(--hairline), var(--hairline)) border-box;
+  color: var(--text); box-shadow: inset 0 1px 2px color-mix(in srgb, var(--shadow-ink) 6%, transparent);
   transition: background-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 .input::placeholder { color: var(--text-faint); }
 .input-area { padding: var(--s-2) var(--s-3); line-height: 1.5; resize: vertical; min-height: 5rem; }
-.input:hover:not(:disabled, :focus) { background: var(--fill-hover); }
-.input:focus, .input:focus-visible { outline: none; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent-text); }
+.input:hover:not(:disabled, :focus) { background: linear-gradient(var(--fill-hover), var(--fill-hover)) padding-box, linear-gradient(var(--hairline), var(--hairline)) border-box; }
+.input:focus, .input:focus-visible {
+  outline: none;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--glass-rim) border-box;
+  box-shadow: var(--glass-inner), inset 0 0 0 1.5px var(--accent-text), 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+/* in a glass panel the focused input stays a quiet well: no opaque surface on glass */
+:is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .input:focus {
+  background: linear-gradient(var(--fill-soft), var(--fill-soft)) padding-box, var(--glass-rim) border-box;
+}
 .input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--danger); }
+.input[aria-invalid="true"]:focus { box-shadow: var(--glass-inner), inset 0 0 0 1.5px var(--danger), 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent); }
 .input:disabled { opacity: 0.5; cursor: not-allowed; }
 .select { position: relative; display: block; }
 .select select { appearance: none; padding-right: 2.25rem; cursor: pointer; }

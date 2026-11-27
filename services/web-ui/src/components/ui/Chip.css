@@ -10,19 +10,36 @@
 .badge[data-tone="deny"], .badge[data-tone="bad"] { background: var(--tone-bad); color: color-mix(in srgb, var(--danger) 70%, var(--text)); }
 .badge[data-tone="info"] { background: var(--tone-info); color: color-mix(in srgb, var(--info) 70%, var(--text)); }
 
+/* Chip: a glass capsule control; selection tints the glass with the chip colour. In a glass panel it is a quiet tint row item. */
 .chip {
   --chip-c: var(--text-muted);
-  display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--hit-sm); padding: 0 var(--s-2); max-width: 100%;
-  border: 0; border-radius: var(--r-full); background: transparent; color: var(--chip-c);
-  font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; transition: background-color var(--dur-fast), color var(--dur-fast);
+  position: relative; display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--hit-sm); padding: 0 var(--s-3); max-width: 100%;
+  border: 1px solid transparent; border-radius: var(--r-full);
+  background: var(--glass-clear); -webkit-backdrop-filter: var(--glass-fx-lens); backdrop-filter: var(--glass-fx-lens);
+  box-shadow: var(--glass-inner), 0 1px 2px color-mix(in srgb, var(--shadow-ink) 6%, transparent);
+  color: color-mix(in srgb, var(--chip-c) 70%, var(--text));
+  font-size: var(--fs-sm); font-weight: 500; white-space: nowrap;
+  transition: transform var(--t-snap), background-color var(--dur-fast), color var(--dur-fast);
 }
-.chip-ic { display: grid; place-items: center; }
-.chip[data-selected="true"] { background: color-mix(in srgb, var(--chip-c) 14%, transparent); color: var(--chip-c); }
-.chip:active { background: var(--fill-active); }
+.chip-ic { display: grid; place-items: center; color: var(--chip-c); }
+.chip[data-selected="true"] { background: linear-gradient(color-mix(in srgb, var(--chip-c) 16%, transparent), color-mix(in srgb, var(--chip-c) 16%, transparent)) padding-box, var(--glass-regular); color: color-mix(in srgb, var(--chip-c) 80%, var(--text)); }
+.chip:active:not(:disabled) { transform: scale(var(--glass-press-scale)); }
+.chip:focus-visible { box-shadow: var(--focus); }
+.chip:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* in a glass panel: no material until hover, selection is a tint */
+:is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .chip { padding: 0 var(--s-2); border-color: transparent; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .chip:not(:focus-visible) { box-shadow: none; }
+:is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .chip[data-selected="true"] { background: color-mix(in srgb, var(--chip-c) 14%, transparent); }
+:is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .chip:active:not(:disabled) { background: var(--fill-active); }
+
 @media (hover: hover) and (pointer: fine) {
-  .chip:hover { background: var(--fill-hover); color: color-mix(in srgb, var(--chip-c) 75%, var(--text)); }
-  /* a selected chip keeps its tint under the cursor, so the state change is visible while hovering */
-  .chip[data-selected="true"]:hover { background: color-mix(in srgb, var(--chip-c) 22%, transparent); color: var(--chip-c); }
-  .chip:hover:active { background: var(--fill-active); }
+  .chip:hover:not(:disabled) { background: var(--glass-hover-sheen) padding-box, var(--glass-regular); color: var(--text); }
+  /* a selected chip keeps its tint under the cursor, so the state stays visible while hovering */
+  .chip[data-selected="true"]:hover:not(:disabled) { background: linear-gradient(color-mix(in srgb, var(--chip-c) 22%, transparent), color-mix(in srgb, var(--chip-c) 22%, transparent)) padding-box, var(--glass-regular); color: color-mix(in srgb, var(--chip-c) 80%, var(--text)); }
+  :is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .chip:hover:not(:disabled) { background: var(--fill-hover); }
+  :is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .chip[data-selected="true"]:hover:not(:disabled) { background: color-mix(in srgb, var(--chip-c) 22%, transparent); }
+  :is(.sb, .composer, .floating, .sheet, .ui-menu, .pal-box, .canvas, .topbar-tools, .queue-wrap, .banner, .cv-offer, .in-glass) .chip:hover:active:not(:disabled) { background: var(--fill-active); }
 }
 @media (pointer: coarse) { .chip { min-height: var(--hit-touch); } }
+@media (prefers-reduced-motion: reduce) { .chip:active:not(:disabled) { transform: none; } }

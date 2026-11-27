@@ -2,10 +2,20 @@
 /* shared search field (Memory panel) */
 .rail-search { position: relative; margin: 0 var(--s-3) var(--s-2); }
 .rail-search svg { position: absolute; left: var(--s-3); top: 50%; translate: 0 -50%; color: var(--text-muted); }
-.rail-search input { width: 100%; min-height: 2.25rem; padding: 0 var(--s-3) 0 2rem; border: 1px solid var(--border); border-radius: var(--r-ctl); background: var(--bg); }
+.rail-search input { width: 100%; min-height: 2.25rem; padding: 0 var(--s-3) 0 2rem; border: 1px solid var(--hairline); border-radius: var(--r-ctl); background: var(--fill-soft); }
 
 /* banner, context meter */
-.banner { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--gutter) var(--s-2) var(--col-left); box-shadow: inset 0 -1px 0 var(--hairline); font-size: var(--fs-sm); }
+.banner {
+  display: flex; align-items: center; gap: var(--s-3); max-width: calc(var(--col-w) + 2 * var(--s-3));
+  margin: var(--s-2) var(--gutter) 0 calc(var(--col-left) - var(--s-3)); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  border: 1px solid transparent; border-radius: var(--r-card); background: var(--glass-regular);
+  -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--glass-fx); box-shadow: var(--glass-shadow);
+  font-size: var(--fs-sm); color: var(--text);
+}
+/* the retry button sits on the banner glass: flat fill, never glass on glass */
+.banner .btn { background: var(--fill-soft); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.banner .btn:not(:focus-visible) { box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .banner .btn:hover { background: var(--fill-hover); } }
 .banner > svg { color: var(--danger); }
 .banner[data-tone="warn"] > svg { color: var(--warning); }
 .banner p { flex: 1; min-width: 0; overflow-wrap: anywhere; }

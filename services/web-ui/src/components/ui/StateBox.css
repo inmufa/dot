@@ -2,7 +2,7 @@
 .state-box h3 { color: var(--text); font-size: var(--fs-lg); font-weight: 600; }
 .state-box[data-quiet] h3 { font-size: var(--fs-md); font-weight: 500; }
 .state-box p { overflow-wrap: anywhere; }
-.skeleton { height: 1.1rem; border-radius: var(--r-xs); background: var(--fill-hover); animation: skel 1.4s ease-in-out infinite; }
+.skeleton { height: 1.1rem; border-radius: var(--r-xs); background: var(--fill-active); animation: skel 1.4s ease-in-out infinite; }
 @keyframes skel { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 .dot-grid { color: var(--text); margin-bottom: var(--s-1); }
