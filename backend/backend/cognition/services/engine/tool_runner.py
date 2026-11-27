@@ -256,6 +256,13 @@ class ToolRunner:
                 "This exact call already failed repeatedly and is blocked. Do not try "
                 "it again: tell the user what is blocked and what you need from them."
             )
+        if turn.fail_counts.get(call.name, 0) >= _MAX_TOOL_FAILS:
+            return (
+                f"'{call.name}' has failed several times in a row and is blocked for the "
+                "rest of this turn. Stop retrying it with new variations - that is not "
+                "making progress. Tell the user plainly what you were trying to do and "
+                "what is stuck, in words, with no more tool calls this turn."
+            )
         if turn.repeat_counts.get(key, 0) >= _MAX_SAME_REPEATS:
             return (
                 "This exact call already ran repeatedly with no progress and is blocked. "
