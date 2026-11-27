@@ -1,7 +1,11 @@
 import json
 
 import httpx
-from backend.cognition.services.tools.web.search import SearxngClient, make_search_tool
+from backend.cognition.services.tools.web.search import (
+    SearxngClient,
+    make_search_tool,
+    render,
+)
 from backend.core.logging import setup_logging
 from web_helpers import ctx
 
@@ -145,3 +149,15 @@ async def test_query_is_not_logged(caplog):
     caplog.set_level("DEBUG")
     await tool(ok).run(ctx(), {"query": "very-secret-query"})
     assert "very-secret-query" not in json.dumps(caplog.messages)
+
+
+def test_hostless_redirect_urls_are_dropped() -> None:
+    out = render(
+        [
+            {"url": "http:///go/v1/AeI85mLW", "title": "broken redirect"},
+            {"url": "https://example.com/a", "title": "real"},
+        ],
+        {},
+    )
+    assert "broken redirect" not in out
+    assert out.startswith("1. real")
