@@ -225,9 +225,10 @@ export function parseBlocks(src: string): Block[] {
           body.push(cur.replace(new RegExp(`^ {0,${base + 2}}`), ""));
           i++;
         }
-        items.push(parseBlocks(body.join("\n")));
+        const parsed = parseBlocks(body.join("\n"));
+        if (parsed.length) items.push(parsed); // drop empty bullets (a trailing "- ")
       }
-      blocks.push({ t: "list", ordered, start, items });
+      if (items.length) blocks.push({ t: "list", ordered, start, items });
       continue;
     }
     if (l.includes("|") && TABLE_SEP.test(lines[i + 1] ?? "")) {
